@@ -1,0 +1,77 @@
+/* GuptaJees — cookie decor system (Jaggery Pop style)
+   Illustrated cookies with ink outlines + hard shadows, used sparingly.
+   All decorative, pointer-events: none, motion gated on reduced-motion. */
+
+/* ---------- base cookie ---------- */
+.gj-cookie {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: url("./img/cookie-photo.png") center / cover;
+  border: 2px solid var(--pop-ink);
+  box-shadow: 5px 6px 0 rgba(42, 20, 8, 0.16);
+}
+.gj-cookie--inline {
+  position: relative;
+  display: inline-block;
+  width: 64px;
+}
+
+/* chocolate chip + crumb accents */
+.gj-chip {
+  position: absolute;
+  width: 13px; height: 13px;
+  background: #45220E;
+  border: 2px solid var(--pop-ink);
+  border-radius: 50% 50% 50% 4px;
+  rotate: 18deg;
+  pointer-events: none;
+}
+.gj-crumb {
+  position: absolute;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #CD8430;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .gj-float { animation: gjFloat calc(7s / max(var(--anim), 0.001)) ease-in-out infinite alternate; }
+  .gj-float.f2 { animation-duration: calc(9s / max(var(--anim), 0.001)); animation-delay: -3s; }
+  @keyframes gjFloat {
+    from { translate: 0 -8px; rotate: -5deg; }
+    to   { translate: 0 8px;  rotate: 6deg; }
+  }
+}
+
+/* ---------- hero placement ---------- */
+.hero-decor { position: absolute; inset: 0; pointer-events: none; }
+.hero-decor .c1 { width: 118px; top: 21%; left: 9%; }
+.hero-decor .c2 { width: 78px; bottom: 15%; right: 9%; }
+.hero-decor .ch1 { left: 16%; bottom: 26%; }
+.hero-decor .ch2 { right: 17%; top: 24%; rotate: -32deg; }
+.hero-decor .cr1 { left: 13%; top: 34%; }
+.hero-decor .cr2 { left: 19%; bottom: 21%; width: 5px; height: 5px; }
+.hero-decor .cr3 { right: 14%; top: 31%; }
+.hero-decor .cr4 { right: 20%; bottom: 27%; width: 5px; height: 5px; }
+
+/* ---------- cookies perched on section borders ---------- */
+#collection { position: relative; }
+#collection .perch { width: 66px; top: -35px; right: 9%; rotate: 11deg; }
+#promise { position: relative; }
+#promise .perch-a { width: 58px; top: -31px; left: 7%; rotate: -8deg; }
+#promise .perch-b { width: 72px; bottom: -38px; right: 12%; rotate: 14deg; z-index: 2; }
+
+/* scroll-in for perched cookies (rides brand.css .reveal) */
+.gj-cookie.reveal { transform: translateY(14px) scale(0.7); }
+.gj-cookie.reveal.in { transform: none; }
+
+@media (max-width: 1100px) {
+  .hero-decor { display: none; }
+}
+@media (max-width: 860px) {
+  #collection .perch, #promise .perch-a, #promise .perch-b { display: none; }
+}

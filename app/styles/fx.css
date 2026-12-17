@@ -1,0 +1,86 @@
+/* GuptaJees — interactive flourishes (Jaggery Pop)
+   Cookie cursor, baking-progress scroll cookie, crumb bursts.
+   All decorative; motion gated on prefers-reduced-motion. */
+
+/* ---------- cookie cursor (real product photo) ---------- */
+@media (pointer: fine) {
+  body {
+    cursor: url("./img/cursor-cookie.png") 16 16, auto;
+  }
+  /* clickables get a cookie with a bite taken out of it */
+  body a, body button, body select, body label, body summary,
+  body .btn, body .add4, body .nav-icon-btn, body .drawer-close,
+  body .qty button, body .pay-opt, body [data-add] {
+    cursor: url("./img/cursor-cookie-bite.png") 16 16, pointer;
+  }
+}
+
+/* ---------- baking progress (scroll) ---------- */
+.bake-progress {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 0;
+  z-index: 150;
+  pointer-events: none;
+}
+.bake-progress .bar {
+  height: 3px;
+  width: 0;
+  background: var(--terra);
+  border-radius: 0 99px 99px 0;
+  box-shadow: 0 1px 0 rgba(42, 20, 8, 0.25);
+}
+.bake-progress .rider {
+  position: absolute;
+  top: -8px;
+  left: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: url("./img/cookie-photo.png") center / cover;
+  border: 2px solid var(--pop-ink);
+  box-shadow: 2px 3px 0 rgba(42, 20, 8, 0.2);
+}
+@media print { .bake-progress { display: none; } }
+
+/* ---------- crumb burst particles (click) ---------- */
+.crumb-fx {
+  position: fixed;
+  width: 7px;
+  height: 7px;
+  border-radius: 50% 50% 50% 12%;
+  pointer-events: none;
+  z-index: 500;
+}
+
+/* ---------- cookie-guy peek (button hover) ---------- */
+.has-peek { position: relative; }
+.has-peek .peek {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 2px);
+  transform: translateX(-50%);
+  width: 100px;
+  height: 98px;
+  overflow: hidden;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.has-peek .peek .guy {
+  display: block;
+  width: 67px;
+  height: 55px;
+  background: url("./img/cookie-guy.png") center bottom / contain no-repeat;
+  transform: translateY(103%);
+  transition: transform calc(0.45s * max(var(--anim, 1), 0.001)) var(--ease-lux);
+}
+.has-peek:hover .peek .guy,
+.has-peek:focus-visible .peek .guy { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .has-peek .peek .guy { transition: none; }
+}
+
+/* ---------- marquee scroll-skew ---------- */
+.marquee4 { will-change: transform; }
