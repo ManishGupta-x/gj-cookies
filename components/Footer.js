@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import logo from '@/assets/logo.png';
+import { logo } from '@/lib/images';
 
 export default function Footer() {
   return (

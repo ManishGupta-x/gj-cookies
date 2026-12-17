@@ -27,11 +27,14 @@ a trailing `/` strips the prefix and every page 404s.
 
 ## Assets
 
-- `assets/hero-kitchen.jpg` — hero banner (from `Untitled Design.png`).
-- `assets/mascot-perch.webp` / `mascot-wave.webp` — animated cookie character with real transparency, cut out of
+Pages use the web-sized files in `public/img`, listed in `lib/images.js`. Don't `import` image files: that makes the build
+run `sharp`, which refuses to start on the server's older CPU. `assets/` holds the full-size originals (not served).
+
+- `hero-kitchen` — hero banner (from `Untitled Design.png`).
+- `mascot-perch` / `mascot-wave` — animated cookie character with real transparency, cut out of
   `Moving .mp4` and `Cookie guy.mp4`; `*-still.webp` are the single frames shown under `prefers-reduced-motion`.
-  Placed by `components/Mascot.js` (standing on the "o" of "cookies" in the hero, peeking over section headings).
-- `assets/logo-mark.png` — the G, also used for the favicon / app icons.
+  Placed by `components/Mascot.js` (standing in for the "o" of "cookies" in the hero, waving beside section headings).
+- `logo-mark` — the G, also used for the favicon / app icons.
 
 ## Notes
 

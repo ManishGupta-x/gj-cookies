@@ -13,7 +13,7 @@ import CartDrawer from '@/components/CartDrawer';
 import AddPopup from '@/components/AddPopup';
 import StickyBar from '@/components/StickyBar';
 import FX from '@/components/FX';
-import logoMark from '@/assets/logo-mark.png';
+import { logoMark } from '@/lib/images';
 import { SITE_ORIGIN, SITE_URL, absolute } from '@/lib/site';
 
 // Self-hosted by next/font (the design pulled these from Google Fonts at runtime).

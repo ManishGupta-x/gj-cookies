@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useCart } from './CartProvider';
 import { getProduct } from '@/lib/products';
-import thumbs from '@/assets/cookie-guy-thumbs.png';
+import { thumbs } from '@/lib/images';
 
 export default function AddPopup() {
   const { popId, dismissPop, cart, setQty, openDrawer } = useCart();

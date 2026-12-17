@@ -2,8 +2,7 @@
 // Hero art: cookie pile + floating box on the jaggery halo. The box tilts toward the pointer (not with reduced motion).
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
-import box from '@/assets/box.png';
-import pile from '@/assets/cookie-pile.png';
+import { box, pile } from '@/lib/images';
 
 export default function HeroStage() {
   const wrap = useRef(null);

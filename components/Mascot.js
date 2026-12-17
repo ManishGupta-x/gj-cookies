@@ -1,10 +1,7 @@
 // The cookie character. Animated WebP (true alpha, so it sits on any background and works in every browser,
 // iOS included); anyone who prefers reduced motion gets a still frame instead. Decorative: hidden from screen readers.
-// Plain <img>: animated files must not go through the Next image optimizer, and static imports carry the basePath.
-import perch from '@/assets/mascot-perch.webp';
-import perchStill from '@/assets/mascot-perch-still.webp';
-import wave from '@/assets/mascot-wave.webp';
-import waveStill from '@/assets/mascot-wave-still.webp';
+// Plain <img>: <picture> needs it to swap in the still frame.
+import { perch, perchStill, wave, waveStill } from '@/lib/images';
 
 const SETS = {
   perch: { anim: perch, still: perchStill, eager: true },  // standing, shrugging — sits on the "o" in the hero

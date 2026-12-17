@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import HeroStage from '@/components/HeroStage';
 import Mascot from '@/components/Mascot';
-import kitchen from '@/assets/hero-kitchen.jpg';
+import { kitchen } from '@/lib/images';
 import Collection from '@/components/Collection';
 import { SITE_URL } from '@/lib/site';
 

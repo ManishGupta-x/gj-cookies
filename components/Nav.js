@@ -5,8 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useCart } from './CartProvider';
 import useDialog from './useDialog';
-import logo from '@/assets/logo.png';
-import logoMark from '@/assets/logo-mark.png';
+import { logo, logoMark } from '@/lib/images';
 
 const LINKS = [
   ['/#collection', 'Shop'],

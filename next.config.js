@@ -16,11 +16,7 @@ const nextConfig = {
     NEXT_PUBLIC_BASE_PATH: BASE_PATH,
   },
   images: {
-    unoptimized: false, // box.png / cookie-pile.png are ~1.4 MB PNGs: always optimise
-    formats: ['image/webp', 'image/avif'],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 60 * 60 * 24 * 30,
+    unoptimized: true, // the optimizer needs `sharp`, which the server's CPU can't run; files are pre-sized (lib/images.js)
   },
   // Security headers — same set as DropMyOrder-NEXT, minus the third-party trackers this site doesn't use.
   async headers() {
