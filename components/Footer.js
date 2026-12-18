@@ -13,7 +13,6 @@ export default function Footer() {
           <nav className="footer-links" aria-label="Footer">
             <Link href="/products">{NAV.cookies}</Link>
             <Link href="/products?mode=bulk">{NAV.business}</Link>
-            <a href="#top">{NAV.top}</a>
           </nav>
         </div>
         <div className="footer-row footer-fine">

@@ -34,7 +34,9 @@ export default function CookieCanvas() {
       scene?.destroy();
       root.classList.remove('gl-on');
     };
-    const fallback = () => {
+    const fallback = (reason) => {
+      if (disposed) return;
+      console.warn('3D cookie switched off, showing the photos:', reason?.type || reason?.message || reason || 'unknown');
       stop();
       canvas.dataset.ready = 'fallback';
     };
@@ -56,11 +58,26 @@ export default function CookieCanvas() {
       if (!disposed) canvas.dataset.flavoursReady = 'true';
     }
 
-    start().catch(() => { if (!disposed) fallback(); });
-    canvas.addEventListener('webglcontextlost', fallback);
+    start().catch(fallback);
+    // The browser can take the 3D context away (its graphics process restarted, too many 3D tabs). Show the
+    // photos meanwhile, and ask for it back: preventDefault() lets the browser restore it, and then the scene restarts.
+    const lost = (e) => { e.preventDefault(); fallback(e); };
+    const restored = () => {
+      disposed = false;
+      delete canvas.dataset.ready;
+      delete canvas.dataset.flavoursReady;
+      canvas.style.removeProperty('--cookie-opacity');
+      start().catch(fallback);
+    };
+    canvas.addEventListener('webglcontextlost', lost);
+    canvas.addEventListener('webglcontextrestored', restored);
     return () => {
-      canvas.removeEventListener('webglcontextlost', fallback);
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', restored);
       stop();
+      // Leaving the page: give the context back now rather than at garbage collection, so visits to other pages
+      // can't pile them up. A remount of the same canvas (Fast Refresh, Strict Mode) keeps it.
+      setTimeout(() => { if (!canvas.isConnected) context.getExtension('WEBGL_lose_context')?.loseContext(); });
     };
   }, []);
 
