@@ -54,7 +54,7 @@
   position: absolute; width: 88%; height: 88%; object-fit: contain;
   filter: drop-shadow(0 9px 6px rgba(46, 26, 14, .24));
 }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+@media (hover: hover) {
   .product-photo img { transition: transform .45s ease; }
   .product:hover img { transform: translateY(-3px) rotate(-6deg); }
 }

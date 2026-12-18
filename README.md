@@ -35,7 +35,7 @@ front of a giant word that cycles JOWAR, RAGI, COCONUT (`components/Hero.js`, th
 to each flavour; then it travels between **slots**: any element with `data-slot` (see `components/Slot.js`). A slot's box
 on screen sets where and how big the cookie is, so CSS moves it per screen size; its data attributes set the flavour and
 pose. Layers: section backgrounds, then giant type (`.back`), then the canvas, then text and controls (`.front`).
-No WebGL, or Reduce Motion on: nothing starts and every slot shows a still photo of the cookie.
+Site animations run even when the operating system requests reduced motion. Without WebGL, the slots animate cookie photos instead.
 
 ## Assets
 

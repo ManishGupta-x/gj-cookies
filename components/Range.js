@@ -36,7 +36,6 @@ export default function Range({ add }) {
     const stage = range.querySelector('.range-stage');
     const track = range.querySelector('.range-track');
     const slides = [...track.querySelectorAll('.range-slide')];
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let stop, lastIndex = -1;
 
     function select(index) {
@@ -48,8 +47,8 @@ export default function Range({ add }) {
     function layout() {
       stop?.();
       // Keep normal page scrolling when the content needs more than one screen.
-      range.toggleAttribute('data-horizontal', !motion.matches);
-      const horizontal = !motion.matches && stage.offsetHeight <= innerHeight + 1;
+      range.toggleAttribute('data-horizontal', true);
+      const horizontal = stage.offsetHeight <= innerHeight + 1;
       range.toggleAttribute('data-horizontal', horizontal);
       setPinned(horizontal);
       if (!horizontal) {
@@ -116,11 +115,9 @@ export default function Range({ add }) {
     }
     layout();
     window.addEventListener('resize', layout);
-    motion.addEventListener('change', layout);
     return () => {
       stop();
       window.removeEventListener('resize', layout);
-      motion.removeEventListener('change', layout);
     };
   }, []);
 

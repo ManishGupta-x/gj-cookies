@@ -30,18 +30,12 @@ export default function Hero() {
 
   useEffect(() => {
     if (!revealed) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    const cancelTurn = () => setLeaving(false);
-    motion.addEventListener('change', cancelTurn);
     const timer = setInterval(() => {
-      if (motion.matches || document.hidden || ref.current.getBoundingClientRect().top < -innerHeight * .2) return;
+      if (document.hidden || ref.current.getBoundingClientRect().top < -innerHeight * .2) return;
       if (document.documentElement.classList.contains('gl-on') && !document.querySelector('.gl[data-flavours-ready]')) return;
       setLeaving(true);
     }, EVERY);
-    return () => {
-      clearInterval(timer);
-      motion.removeEventListener('change', cancelTurn);
-    };
+    return () => clearInterval(timer);
   }, [revealed]);
 
   function finishTurn(event) {

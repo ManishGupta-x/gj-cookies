@@ -40,9 +40,7 @@ h1, h2, h3, p { margin: 0; }
 .slot-img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 18px 24px rgba(46, 26, 14, .28)); }
 .gl-on .slot-img { opacity: 0; transition: opacity .5s ease .6s; } /* fades only once the 3D cookie is over it */
 /* Without 3D (old browser, or while it loads) the photo still moves: it floats, and flips in on each flavour. */
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.gl-on) .slot-img { animation: stillIn .8s cubic-bezier(.2, .8, .2, 1) both, stillFloat 5s ease-in-out .8s infinite; }
-}
+html:not(.gl-on) .slot-img { animation: stillIn .8s cubic-bezier(.2, .8, .2, 1) both, stillFloat 5s ease-in-out .8s infinite; }
 @keyframes stillIn { from { transform: perspective(900px) rotateY(90deg) scale(.9); opacity: 0; } }
 @keyframes stillFloat { 50% { transform: translateY(-3%) rotate(-3deg); } }
 
@@ -129,20 +127,18 @@ body:not([data-tone="dark"]) .hero::after { opacity: 0; }
   background-clip: text; -webkit-background-clip: text; color: transparent;
 }
 .slot-hero { position: absolute; left: 50%; top: 64%; width: min(36vw, 44svh, 560px); translate: -50% -50%; }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-word span {
-    animation: flavourRise .78s cubic-bezier(.16, .82, .22, 1) backwards;
-    animation-delay: calc(60ms + var(--order) * 180ms);
-  }
-  /* The parent finishes after the last letter and cues the single React swap. */
-  .hero-word.leaving { animation: flavourOut .52s ease-in forwards; }
-  .hero-word.leaving span {
-    animation: flavourLift .4s cubic-bezier(.55, 0, .83, .44) forwards;
-    animation-delay: calc(var(--order) * 120ms);
-  }
-  html:not(.gl-on) .slot-hero.turning .slot-img {
-    animation: stillTurn .52s cubic-bezier(.55, 0, .88, .5) forwards;
-  }
+.hero-word span {
+  animation: flavourRise .78s cubic-bezier(.16, .82, .22, 1) backwards;
+  animation-delay: calc(60ms + var(--order) * 180ms);
+}
+/* The parent finishes after the last letter and cues the single React swap. */
+.hero-word.leaving { animation: flavourOut .52s ease-in forwards; }
+.hero-word.leaving span {
+  animation: flavourLift .4s cubic-bezier(.55, 0, .83, .44) forwards;
+  animation-delay: calc(var(--order) * 120ms);
+}
+html:not(.gl-on) .slot-hero.turning .slot-img {
+  animation: stillTurn .52s cubic-bezier(.55, 0, .88, .5) forwards;
 }
 @keyframes flavourOut { to { opacity: 0; } }
 @keyframes flavourLift { to { transform: translateY(-105%) rotateX(60deg); } }
@@ -157,9 +153,7 @@ body:not([data-tone="dark"]) .hero::after { opacity: 0; }
   position: absolute; left: 50%; bottom: clamp(18px, 4svh, 48px); translate: -50% 0;
   width: 46px; height: 46px; padding: 0;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-scroll svg { animation: scrollHint 2s ease-in-out infinite; }
-}
+.hero-scroll svg { animation: scrollHint 2s ease-in-out infinite; }
 @keyframes scrollHint { 0%, 45%, 100% { transform: translateY(-1px); } 22% { transform: translateY(2px); } }
 .hero-side { position: absolute; max-width: 35vw; right: var(--gutter); bottom: clamp(24px, 5svh, 48px); text-align: right; margin: 0; font: 600 11.5px/1.7 var(--headline); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 
@@ -500,14 +494,9 @@ body[data-tone="mountain"] .story-view { opacity: .56; visibility: visible; }
   .slot-hero { top: 67%; width: min(44vw, 39svh); }
   .hero-tag { font-size: 16px; bottom: 14px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .btn, .menu, body[data-tone], body[data-tone] main, body[data-tone] .hero::after, body[data-tone] .story-view { transition: none; }
-}
-
 /* Opening curtain. Keep the server-rendered page usable without scripting. */
 .bake-loader { display: none; }
-@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+@media (scripting: enabled) {
   .bake-loader {
     position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
     background: var(--night); color: var(--night-ink);

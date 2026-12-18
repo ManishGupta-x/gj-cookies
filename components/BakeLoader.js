@@ -10,13 +10,6 @@ export default function BakeLoader({ onReveal, onFinish }) {
   const level = useRef(null);
 
   useEffect(() => {
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches) {
-      onReveal();
-      onFinish();
-      return;
-    }
-
     const el = panel.current;
     const canvas = document.querySelector('canvas.gl');
     const start = performance.now();
@@ -49,12 +42,7 @@ export default function BakeLoader({ onReveal, onFinish }) {
       frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick);
-    const skip = () => { cancelAnimationFrame(frame); onReveal(); onFinish(); };
-    motion.addEventListener('change', skip);
-    return () => {
-      cancelAnimationFrame(frame);
-      motion.removeEventListener('change', skip);
-    };
+    return () => cancelAnimationFrame(frame);
   }, [onReveal, onFinish]);
 
   return (

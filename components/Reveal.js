@@ -1,6 +1,5 @@
 'use client';
 // Text rises in as it scrolls into view ([data-reveal]); [data-parallax] layers drift at their own speed.
-// Reduce Motion: everything is simply there.
 import { useEffect } from 'react';
 
 import { usePathname } from 'next/navigation';
@@ -35,7 +34,6 @@ export default function Reveal() {
   }, [path]);
 
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
     }), { threshold: 0.15 });
