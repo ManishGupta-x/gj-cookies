@@ -1,10 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import LinkTabs from '@/components/LinkTabs';
 import IngredientIcon from '@/components/IngredientIcon';
 import { HOME, NAV, ORDER, SHOP } from '@/lib/texts';
 import Image from 'next/image';
-import Link from 'next/link';
 import Quantity from '@/components/Quantity';
 import { BULK_STEP, productsPath } from '@/lib/site';
 import RangeArt from '@/components/RangeArt';
@@ -43,32 +43,33 @@ function PackGuide() {
   );
 }
 
-function Product({ cookie, bulk, detail }) {
+function Product({ cookie, bulk }) {
   const { quantities, adjust, setQuantity } = useOrder();
   const { id, name, bg, ink, ingredients } = cookie;
   const qty = quantities?.[id] || 0;
+  const [editing, setEditing] = useState(false);
 
   return (
     <article className="product" aria-labelledby={id}>
       <div className="product-photo" style={{ backgroundColor: bg, '--rink': ink }}>
         <RangeArt coconut={cookie.coconutArt} />
-        <Image src={cookieImage(id, detail ? 'hero' : 'card')} width={detail ? 640 : 300} height={detail ? 640 : 300} alt="" />
+        <Image src={cookieImage(id, 'hero')} width={640} height={640} alt="" />
       </div>
       <div className="product-details">
-        <h2 id={id}>
-          {detail ? name : <Link href={productsPath(id, bulk)}>{name}</Link>}<span>.</span>
-        </h2>
-        {detail ? (
-          <>
-            <p className="product-story">{cookie.description}</p>
-            <ul className="ingredients" aria-label={HOME.ingredients}>
-              {ingredients.map(item => <li key={item}><IngredientIcon name={item} />{item}</li>)}
-            </ul>
-            <p className="product-pairing">{HOME.pairing} <strong>{cookie.pairing}</strong>.</p>
-          </>
-        ) : <p>{ingredients.join(' · ')}</p>}
-        <div className="product-actions">
-          <Quantity name={name} qty={qty} onChange={value => setQuantity(id, value)} editable />
+        <h2 id={id}>{name}<span>.</span></h2>
+        <p className="product-story">{cookie.description}</p>
+        <ul className="ingredients" aria-label={HOME.ingredients}>
+          {ingredients.map(item => <li key={item}><IngredientIcon name={item} />{item}</li>)}
+        </ul>
+        <p className="product-pairing">{HOME.pairing} <strong>{cookie.pairing}</strong>.</p>
+        <div className="product-actions"
+          onFocus={event => setEditing(event.target.tagName === 'INPUT')}
+          onBlur={() => setEditing(false)}>
+          {!bulk && !editing && qty === 0 ? (
+            <button type="button" className="btn primary" onClick={() => adjust(id, 1)}>{SHOP.addToCart}</button>
+          ) : (
+            <Quantity name={name} qty={qty} onChange={value => setQuantity(id, value)} editable />
+          )}
           {bulk && <button type="button" className="btn ghost" aria-label={SHOP.add + ' ' + BULK_STEP + ' ' + name}
             onClick={() => adjust(id, BULK_STEP)}>+{BULK_STEP}</button>}
         </div>
@@ -77,10 +78,9 @@ function Product({ cookie, bulk, detail }) {
   );
 }
 
-export default function Catalog({ bulk, selected }) {
-  const current = productsPath(selected?.id, bulk);
-  const flavours = [{ href: productsPath(null, bulk), name: SHOP.all },
-    ...COOKIES.map(({ id, name }) => ({ href: productsPath(id, bulk), name }))];
+export default function Catalog({ bulk, selected = COOKIES[0] }) {
+  const current = productsPath(selected.id, bulk);
+  const flavours = COOKIES.map(({ id, name }) => ({ href: productsPath(id, bulk), name }));
   const { items, count } = useOrder();
   return (
     <div className="catalog wrap">
@@ -90,14 +90,13 @@ export default function Catalog({ bulk, selected }) {
           <h1 className="title">{SHOP.title[0]} <em>{SHOP.title[1]}</em></h1>
         </div>
         <LinkTabs label={ORDER.type} className="order-modes" current={current} options={[
-          { name: SHOP.single, href: productsPath(selected?.id) },
-          { name: SHOP.bulk, href: productsPath(selected?.id, true) },
+          { name: SHOP.single, href: productsPath(selected.id) },
+          { name: SHOP.bulk, href: productsPath(selected.id, true) },
         ]} />
       </div>
       <LinkTabs label={HOME.select} className="flavour-tabs" current={current} options={flavours} />
-      <div className={selected ? 'product-detail' : 'product-grid'}>
-        {selected ? <Product cookie={selected} bulk={bulk} detail /> :
-          COOKIES.map(cookie => <Product key={cookie.id} cookie={cookie} bulk={bulk} />)}
+      <div className="product-detail">
+        <Product key={selected.id} cookie={selected} bulk={bulk} />
       </div>
       <PackGuide />
       <section className="catalog-summary enquiry" aria-labelledby="summary-title" id="summary">

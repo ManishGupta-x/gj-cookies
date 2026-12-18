@@ -9,6 +9,17 @@ export default function Reveal() {
     const sections = [...document.querySelectorAll('main > .sec, body > .footer')];
 
     const { body } = document;
+    // The footer can wrap. Reserve its actual height and the fixed header above the order area.
+    const checkout = document.querySelector('.checkout');
+    const frame = new ResizeObserver(entries => {
+      for (const { target } of entries) {
+        const key = target.matches('.nav') ? '--nav-height' : '--footer-height';
+        checkout.style.setProperty(key, target.offsetHeight + 'px');
+      }
+    });
+    frame.observe(document.querySelector('.nav'), { box: 'border-box' });
+    frame.observe(document.querySelector('.footer'), { box: 'border-box' });
+
     const apply = (section) => {
       const style = getComputedStyle(section);
       body.style.setProperty('--page-bg', style.getPropertyValue('--sec-bg'));
@@ -25,6 +36,7 @@ export default function Reveal() {
     });
     return () => {
       stop();
+      frame.disconnect();
       palette.disconnect();
       body.style.removeProperty('--page-bg');
       delete body.dataset.tone;

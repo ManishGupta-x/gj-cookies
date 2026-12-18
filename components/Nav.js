@@ -18,6 +18,22 @@ const LINKS = [
 
 const stroke = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' };
 
+function CoconutShell() {
+  return (
+    <svg className="coconut-shell" viewBox="0 0 360 250" fill="currentColor" aria-hidden="true">
+      <path d="M9 82C8 175 88 243 183 243C276 243 348 173 351 82Z" />
+      <ellipse cx="180" cy="82" rx="171" ry="78" stroke="white" strokeWidth="5" />
+      <ellipse cx="180" cy="82" rx="154" ry="63" fill="white" />
+      <g fill="white">
+        <path d="M31 132Q52 187 115 213Q66 183 31 132M57 155Q78 192 135 211Q87 186 57 155M311 154Q279 206 223 223Q286 213 311 154" />
+        <ellipse cx="196" cy="190" rx="10" ry="7" />
+        <ellipse cx="222" cy="185" rx="9" ry="7" />
+        <ellipse cx="212" cy="206" rx="9" ry="6" />
+      </g>
+    </svg>
+  );
+}
+
 export default function Nav() {
   const path = usePathname();
   const catalog = path === '/products' || path.startsWith('/products/');
@@ -47,6 +63,7 @@ export default function Nav() {
     <>
       <header className={`nav${catalog || scrolled ? ' solid' : ''}`}>
         <Link className="nav-brand" href={catalog ? '/' : '#top'} aria-label={SITE_NAME + ' ' + NAV.home}>
+          {!catalog && <CoconutShell />}
           <Image className="brand-g" src={gjMark} alt="" priority sizes="30px" />
           <span className="brand-name">{BRAND}</span>
         </Link>

@@ -71,12 +71,27 @@ function SunsetField() {
   );
 }
 
+function CoconutArt() {
+  return (
+    <svg className="coconut-palm" viewBox="0 0 320 300" fill="currentColor">
+      <path d="M177 145Q255 171 339 277L328 320Q264 211 177 145Z" />
+      <path d="M165 132C111 113 104 44 161 2L163 41L148 57L163 51L164 79L144 91L165 88Z" />
+      <path d="M174 130C177 67 243 37 307 71L265 89L244 79L253 94L225 106L201 91L214 111Z" />
+      <path d="M182 138C226 109 294 124 323 195L278 178L269 157L266 173L235 161L231 141L224 157Z" />
+      <path d="M165 150C153 206 184 257 250 267L226 230L204 226L220 220L202 191L181 187L195 181Z" />
+      <path d="M152 149C86 160 58 232 102 294L115 251L99 223L119 236L129 205L116 187L134 194Z" />
+      <path d="M154 137C111 88 34 99 3 177L48 165L60 137L63 161L89 154L105 129L103 151Z" />
+    </svg>
+  );
+}
+
 function HeroArt() {
   return (
     <div className="hero-art" aria-hidden="true">
       <SunsetField />
       <div className="hero-hills">
         <Image src={shimlaSketch} alt="" fetchPriority="low" />
+        <CoconutArt />
       </div>
       <div className="hero-pieces">
         {pieces.map(([id, tile, size, x, y, px, py], i) => (

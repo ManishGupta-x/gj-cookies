@@ -86,6 +86,29 @@ body[data-tone="mountain"] .hero-art { opacity: 0; }
 }
 
 /* Coconut */
+.coconut-palm {
+  position: absolute; color: #000; opacity: .23;
+  width: min(19cqw, 39cqh); right: max(-3.6cqw, -7cqh); top: max(84px, 9cqh);
+  transform-origin: 86% 80%; animation: palmBreeze 5s ease-in-out infinite alternate;
+}
+/* Centre the cut face (180, 82 in the viewBox) on the full wordmark. */
+.nav-brand { position: relative; isolation: isolate; }
+.coconut-shell {
+  position: absolute; z-index: -1; pointer-events: none; color: #000;
+  top: 50%; left: 50%; translate: -50% -32.8%;
+  width: clamp(180%, min(24vw, 40svh), 490px);
+  opacity: 0; transition: opacity .65s ease;
+}
+body:has(.hero[data-scene="coconut"]) .nav:not(.solid) .coconut-shell { opacity: .17; }
+@media (max-width: 389px) {
+  .nav:has(.coconut-shell) { --gutter: 12px; }
+  .coconut-shell { width: 164%; }
+}
+@media (orientation: landscape) and (max-width: 940px) and (max-height: 660px) {
+  .coconut-shell { width: 164%; }
+  .hero .hero-word[data-art="coconut"] { font-size: min(16vw, 24svh); top: max(36%, 161px); }
+}
+@keyframes palmBreeze { to { rotate: 3deg; } }
 .hero-hills img {
   position: absolute; bottom: -2%; height: min(96cqh, 53cqw); width: 105%; max-width: none; left: -2.5%;
   filter: brightness(1.055); opacity: .57;
@@ -103,8 +126,10 @@ body[data-tone="mountain"] .hero-art { opacity: 0; }
   .foothills { height: 36%; width: 138%; left: -19%; }
   .swing { left: var(--px); top: var(--py); width: calc(1.45 * var(--size)); }
   .setting-sun { width: 118cqw; top: 39%; }
+  .coconut-palm { top: 79px; width: min(33cqw, 27cqh - 78px); right: -4%; }
   .hero-hills img { width: auto; height: 73%; bottom: 0; left: 54%; translate: -50% 0; }
 }
 @media (max-height: 510px) {
   .setting-sun { top: 46%; }
+  .coconut-palm { width: min(14cqw, 50cqh - 80px); right: -2.5%; }
 }
