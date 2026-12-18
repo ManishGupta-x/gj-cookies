@@ -1,6 +1,8 @@
-# GuptaJees Shimlawale — storefront
+# GuptaJees Shimlawale — website
 
-Next.js 15 (App Router). A DropMyOrder company; the G mark is the same one used in DropMyOrder-NEXT.
+Next.js 15 (App Router) and three.js. One long scrolling page, mainly for businesses (hotels, gyms, clinics, offices) and
+also for families, built from the pitch deck and the Golden Bake design system. A DropMyOrder company; the G mark is
+the same one used in DropMyOrder-NEXT.
 
 ## Run
 
@@ -25,17 +27,35 @@ The app answers only under its base path (`/gj-cookies`; plain `/` is a 404). Th
 **unchanged** to port 34200. For nginx that means `proxy_pass http://127.0.0.1:34200;` with no trailing path —
 a trailing `/` strips the prefix and every page 404s.
 
+## The 3D cookie
+
+One WebGL canvas sits behind the whole page (`components/CookieCanvas.js` starts `components/three/scene.js`).
+The cookie is built in code (`components/three/cookie.js`) and skinned with photo textures. In the hero it turns in
+front of a giant word that cycles JOWAR, RAGI, COCONUT (`components/Hero.js`, the format of kvartobrenovac.rs), flipping
+to each flavour; then it travels between **slots**: any element with `data-slot` (see `components/Slot.js`). A slot's box
+on screen sets where and how big the cookie is, so CSS moves it per screen size; its data attributes set the flavour and
+pose. Layers: section backgrounds, then giant type (`.back`), then the canvas, then text and controls (`.front`).
+No WebGL, or Reduce Motion on: nothing starts and every slot shows a still photo of the cookie.
+
 ## Assets
 
-Pages use the web-sized files in `public/img`, listed in `lib/images.js`. Don't `import` image files: that makes the build
-run `sharp`, which refuses to start on the server's older CPU. `assets/` holds the full-size originals (not served).
+Pages use the web-sized files in `public/img`, listed in `lib/images.js`; the 3D textures are in `public/img/3d`.
+Don't `import` image files: that makes the build run `sharp`, which refuses to start on the server's older CPU.
 
-- `hero-kitchen` — hero banner (from `Untitled Design.png`).
-- `mascot-perch` / `mascot-wave` — animated cookie character with real transparency, cut out of
-  `Moving .mp4` and `Cookie guy.mp4`; `*-still.webp` are the single frames shown under `prefers-reduced-motion`.
-  Placed by `components/Mascot.js` (standing in for the "o" of "cookies" in the hero, waving beside section headings).
-- `logo-mark` — the G, also used for the favicon / app icons.
+The cookie textures, ingredient cut-outs and photos were made by Codex from the briefs in
+`INTERACTION/interaction.md` (Phase 1 and Phase 2, 18 Dec 2026). The full-size originals stay in
+`INTERACTION/gj-cookies-3d`; after redoing any of them, run:
+
+```
+python scripts/textures.py "<path to INTERACTION>/gj-cookies-3d"
+```
+
+The only logo is the G that DropMyOrder-NEXT uses for GuptaJees (its `public/assets/newlogo.png`), here as
+`public/img/gj-mark.webp`; the favicon and app icons are made from it.
 
 ## Notes
 
-- Checkout is a demo: nothing is charged. Orders and the cart live in the browser (`localStorage`); card / UPI details are never stored.
+- No health claims anywhere (the pitch: "We make no health claims, and we never will"). Say what is in the cookie.
+  "Sweetened with jaggery" is true of jowar and ragi only; the coconut cookie has sugar.
+- The order and trial forms have no backend: they open WhatsApp with the message written out. Contact details and the
+  FSSAI number are in `lib/content.js`.

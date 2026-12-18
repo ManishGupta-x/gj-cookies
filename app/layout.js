@@ -1,39 +1,31 @@
-import { Inter, Playfair_Display, Poppins } from 'next/font/google';
-import './styles/brand.css';
-import './styles/shop.css';
-import './styles/pop.css';
-import './styles/home.css';
-import './styles/cookies.css';
-import './styles/fx.css';
-import './styles/improve.css';
-import CartProvider from '@/components/CartProvider';
+import { Bricolage_Grotesque, Poppins, Signika } from 'next/font/google';
+import './styles/site.css';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
-import CartDrawer from '@/components/CartDrawer';
-import AddPopup from '@/components/AddPopup';
-import StickyBar from '@/components/StickyBar';
-import FX from '@/components/FX';
-import { logoMark } from '@/lib/images';
+import { OrderProvider } from '@/components/OrderProvider';
+import Reveal from '@/components/Reveal';
+import { gjMark } from '@/lib/images';
 import { SITE_ORIGIN, SITE_URL, absolute } from '@/lib/site';
 
-// Self-hosted by next/font (the design pulled these from Google Fonts at runtime).
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const poppins = Poppins({ subsets: ['latin'], weight: ['500', '600'], variable: '--font-poppins', display: 'swap' });
-const playfair = Playfair_Display({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-playfair', display: 'swap' });
+// The Golden Bake design system's three faces, self-hosted by next/font.
+// Bricolage loads as a variable font with its width axis: the hero's giant word is set condensed (font-stretch).
+const display = Bricolage_Grotesque({ subsets: ['latin'], axes: ['wdth', 'opsz'], variable: '--font-display', display: 'swap' });
+const headline = Poppins({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-headline', display: 'swap' });
+const note = Poppins({ subsets: ['latin'], weight: '300', style: 'italic', variable: '--font-note', display: 'swap' });
+const sans = Signika({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-sans', display: 'swap' });
 
-const DESCRIPTION =
-  'Premium health cookies from Shimla. No maida, no refined sugar, no preservatives — whole wheat, mountain jaggery and pure cow ghee, baked fresh to order.';
+const DESCRIPTION = 'GuptaJees Cookies. Jowar, Ragi and Coconut. Baked in Shimla.';
 
 export const metadata = {
-  // Origin only: Next adds basePath itself to the icon / share-image routes.
-  metadataBase: new URL(SITE_ORIGIN),
+  metadataBase: new URL(SITE_ORIGIN), // origin only: Next adds basePath to the icon and share-image routes
   title: {
-    default: 'GuptaJees Shimlawale — Premium Health Cookies, Pure & Authentic',
-    template: '%s — GuptaJees Shimlawale',
+    default: 'GuptaJees Cookies | Baked in Shimla',
+    template: '%s · GuptaJees Shimlawale',
   },
   description: DESCRIPTION,
   applicationName: 'GuptaJees Shimlawale',
-  openGraph: { type: 'website', siteName: 'GuptaJees Shimlawale', locale: 'en_IN', description: DESCRIPTION },
+  alternates: { canonical: SITE_URL },
+  openGraph: { type: 'website', siteName: 'GuptaJees Shimlawale', locale: 'en_IN', description: DESCRIPTION, url: SITE_URL },
   twitter: { card: 'summary_large_image' },
 };
 
@@ -41,7 +33,7 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#FFF3E0',
+  themeColor: '#1C120B',
 };
 
 const orgJsonLd = {
@@ -49,24 +41,21 @@ const orgJsonLd = {
   '@type': 'Organization',
   name: 'GuptaJees Shimlawale',
   url: SITE_URL,
-  logo: absolute(logoMark.src),
+  logo: absolute(gjMark.src),
   description: DESCRIPTION,
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${poppins.variable} ${playfair.variable}`}>
-      <body>
+    <html lang="en" className={`${display.variable} ${headline.variable} ${sans.variable} ${note.variable}`}>
+      <body id="top">
         <a className="skip" href="#main">Skip to content</a>
-        <CartProvider>
+        <OrderProvider>
           <Nav />
           <main id="main" tabIndex={-1}>{children}</main>
-          <Footer />
-          <CartDrawer />
-          <AddPopup />
-          <StickyBar />
-          <FX />
-        </CartProvider>
+        </OrderProvider>
+        <Footer />
+        <Reveal />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, '\\u003c') }}

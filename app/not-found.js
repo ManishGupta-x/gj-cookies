@@ -4,13 +4,11 @@ export const metadata = { title: 'Page not found' };
 
 export default function NotFound() {
   return (
-    <div className="page-shell">
-      <div className="empty-state">
-        <div className="glyph"><span className="gj-cookie gj-cookie--inline" aria-hidden="true" /></div>
-        <h2>That page crumbled.</h2>
-        <p>We couldn&apos;t find what you were looking for.</p>
-        <Link className="btn btn-primary" href="/">Back to the bakehouse</Link>
+    <section className="sec dark" style={{ minHeight: '80svh', textAlign: 'center' }}>
+      <div className="wrap">
+        <h1 className="title huge" style={{ marginInline: 'auto' }}>That page <em>crumbled.</em></h1>
+        <Link className="btn primary" href="/">Back to the bakery</Link>
       </div>
-    </div>
+    </section>
   );
 }
