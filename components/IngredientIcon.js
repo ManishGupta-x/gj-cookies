@@ -59,7 +59,7 @@ export default function IngredientIcon({ name }) {
   return (
     <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"
       stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      {drawings[name]}
+      {drawings[name] || flour}
     </svg>
   );
 }

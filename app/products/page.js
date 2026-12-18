@@ -1,3 +1,4 @@
+import { BRAND, META, NAV } from '@/lib/texts';
 import Image from 'next/image';
 import RangeArt from '@/components/RangeArt';
 import { shimlaSketch } from '@/lib/images';
@@ -6,10 +7,10 @@ import Catalog from './Catalog';
 import './products.css';
 
 export const metadata = {
-  title: 'Our cookies',
-  description: 'Choose Jowar, Ragi or Coconut cookies for a single or bulk order.',
+  title: NAV.cookies,
+  description: META.catalog,
   alternates: { canonical: pageUrl('/products') },
-  openGraph: { title: 'Our cookies · GuptaJees', url: pageUrl('/products') },
+  openGraph: { title: NAV.cookies + ' · ' + BRAND, url: pageUrl('/products') },
 };
 
 export default async function Products({ searchParams }) {

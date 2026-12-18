@@ -1,40 +1,34 @@
 'use client';
 
+import { NAV, ORDER, SHOP } from '@/lib/texts';
 import Image from 'next/image';
 import Link from 'next/link';
+import Quantity from '@/components/Quantity';
+import { BULK_STEP } from '@/lib/site';
 import RangeArt from '@/components/RangeArt';
 import { useOrder } from '@/components/OrderProvider';
 import OrderForm from '@/components/OrderForm';
-import { COOKIES } from '@/lib/content';
-import { cookieStill } from '@/lib/images';
+import { COOKIES } from '@/lib/cookies';
+import { cookieImage } from '@/lib/images';
 
 function Product({ cookie, bulk }) {
-  const { items, adjust, setQuantity } = useOrder();
+  const { quantities, adjust, setQuantity } = useOrder();
   const { id, name, bg, ink, ingredients } = cookie;
-  const qty = items.find(item => item.id === id)?.qty || 0;
+  const qty = quantities?.[id] || 0;
 
   return (
     <article className="product" aria-labelledby={id}>
       <div className="product-photo" style={{ backgroundColor: bg, '--rink': ink }}>
-        <RangeArt coconut={id === 'coconut'} />
-        <Image src={cookieStill(id)} width={300} height={300} alt="" priority />
+        <RangeArt coconut={cookie.coconutArt} />
+        <Image src={cookieImage(id, 'card')} width={300} height={300} alt="" />
       </div>
       <div className="product-details">
         <h2 id={id}>{name}<span>.</span></h2>
         <p>{ingredients.join(' · ')}</p>
         <div className="product-actions">
-          <div className="quantity">
-            <button type="button" disabled={!qty} aria-label={'Decrease ' + name}
-              onClick={() => adjust(id, -1)}>−</button>
-            <input type="text" inputMode="numeric" pattern="[0-9]*" aria-label={name + ' quantity'}
-              value={qty || ''} placeholder="0" onFocus={e => e.target.select()}
-              onChange={e => {
-                if (/^\d*$/.test(e.target.value)) setQuantity(id, Number(e.target.value));
-              }} />
-            <button type="button" aria-label={'Increase ' + name} onClick={() => adjust(id, 1)}>+</button>
-          </div>
-          {bulk && <button type="button" className="btn ghost" aria-label={'Add 10 ' + name}
-            onClick={() => adjust(id, 10)}>+10</button>}
+          <Quantity name={name} qty={qty} onChange={value => setQuantity(id, value)} editable />
+          {bulk && <button type="button" className="btn ghost" aria-label={SHOP.add + ' ' + BULK_STEP + ' ' + name}
+            onClick={() => adjust(id, BULK_STEP)}>+{BULK_STEP}</button>}
         </div>
       </div>
     </article>
@@ -47,12 +41,12 @@ export default function Catalog({ bulk }) {
     <div className="catalog wrap">
       <div className="catalog-head">
         <div>
-          <p className="kicker">Baked in Shimla</p>
-          <h1 className="title">Our <em>cookies.</em></h1>
+          <p className="kicker">{SHOP.origin}</p>
+          <h1 className="title">{SHOP.title[0]} <em>{SHOP.title[1]}</em></h1>
         </div>
-        <nav className="order-modes" aria-label="Order type">
-          <Link href="/products" scroll={false} aria-current={!bulk ? 'page' : undefined}>Single order</Link>
-          <Link href="/products?mode=bulk" scroll={false} aria-current={bulk ? 'page' : undefined}>Bulk order</Link>
+        <nav className="order-modes" aria-label={ORDER.type}>
+          <Link href="/products" scroll={false} aria-current={!bulk ? 'page' : undefined}>{SHOP.single}</Link>
+          <Link href="/products?mode=bulk" scroll={false} aria-current={bulk ? 'page' : undefined}>{SHOP.bulk}</Link>
         </nav>
       </div>
       <div className="product-grid">
@@ -61,9 +55,9 @@ export default function Catalog({ bulk }) {
       <section className="catalog-summary enquiry" aria-labelledby="summary-title" id="summary">
         <OrderForm bulk={bulk}>
           <div className="catalog-tally" aria-live="polite" aria-atomic="true">
-            <h2 id="summary-title">{bulk ? 'Bulk enquiry' : 'Your order'}{count > 0 && <span> · {count} {count === 1 ? 'cookie' : 'cookies'}</span>}</h2>
+            <h2 id="summary-title">{bulk ? SHOP.quote : NAV.order}{count > 0 && <span> · {count} {count === 1 ? SHOP.cookie : SHOP.cookies}</span>}</h2>
             <p>{count ? items.map(item => item.name + ' × ' + item.qty).join('   ·   ') :
-              bulk ? 'Type a quantity or use +10 to add cookies in batches.' : 'Use + to add a cookie or type a quantity above.'}</p>
+              bulk ? SHOP.bulkHint : SHOP.singleHint}</p>
           </div>
         </OrderForm>
       </section>

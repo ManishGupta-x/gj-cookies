@@ -1,3 +1,4 @@
+.order-short { display: none; }
 .shop-layout {
   position: relative; isolation: isolate;
   --catalog-top: clamp(112px, 15svh, 160px);
@@ -113,7 +114,8 @@
   .nav-cta[href="#summary"] { min-width: 0; }
   .nav-cta[href="#summary"] > span { overflow: hidden; text-overflow: ellipsis; }
   .nav-cta[href="#summary"] > span::first-letter { text-transform: uppercase; }
-  .order-prefix { display: none; }
+  .order-full { display: none; }
+  .order-short { display: inline; }
 }
 @media (max-width: 374px) {
   .product-photo { width: 29%; }

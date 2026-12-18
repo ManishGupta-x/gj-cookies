@@ -1,16 +1,16 @@
 'use client';
 
+import { ORDER } from '@/lib/texts';
 import { useEffect, useState } from 'react';
-import { WHATSAPP_NUMBER } from '@/lib/content';
+import { WHATSAPP_NUMBER } from '@/lib/site';
 import { useOrder } from './OrderProvider';
 
 export default function OrderForm({ business, bulk = false, children, empty }) {
   const { items, message, setMessage } = useOrder();
   const [status, setStatus] = useState(null);
-  const intro = bulk ? "I'd like a quote for a bulk order."
-    : business ? 'I have a business enquiry.' : "I'd like to order the following cookies.";
+  const intro = bulk ? ORDER.bulkIntro : business ? ORDER.businessIntro : ORDER.singleIntro;
   const draft = [
-    'Hello GuptaJees, ' + intro,
+    ORDER.greeting + intro,
     ...items.map(item => `${item.name} × ${item.qty}`),
     (business || bulk) && message.trim(),
   ].filter(Boolean).join('\n');
@@ -36,24 +36,22 @@ export default function OrderForm({ business, bulk = false, children, empty }) {
     <form onSubmit={prepare}>
       {children}
       {(business || bulk) && <label className="field">
-        {bulk ? 'Bulk order notes (optional)' : 'Your message'}
+        {bulk ? ORDER.notes : ORDER.message}
         <textarea rows={bulk ? 2 : 3} required={business && !items.length} value={message}
-          placeholder={bulk ? 'Business name, occasion or special requests' : undefined}
+          placeholder={bulk ? ORDER.placeholder : undefined}
           onChange={e => setMessage(e.target.value)} />
       </label>}
       {canSubmit ? (
         <button className="btn primary" type="submit" disabled={!items.length && !message.trim()}>
-          {WHATSAPP_NUMBER ? 'Continue on WhatsApp' : bulk ? 'Copy bulk enquiry' : business ? 'Copy enquiry' : 'Copy order'}
+          {WHATSAPP_NUMBER ? ORDER.whatsapp : bulk ? ORDER.bulkCopy : business ? ORDER.businessCopy : ORDER.singleCopy}
         </button>
       ) : empty}
       {!WHATSAPP_NUMBER && canSubmit && (
         <p className="fine" role="status">
-          {status === 'copied' ? 'Copied to clipboard. Nothing has been sent.'
-            : status === 'manual' ? 'Select and copy the draft below.'
-            : 'Draft only. Online ordering is not connected yet.'}
+          {ORDER[status] || ORDER.pending}
         </p>
       )}
-      {status === 'manual' && <textarea aria-label="Your draft" readOnly rows={5} value={draft} onFocus={e => e.target.select()} />}
+      {status === 'manual' && <textarea aria-label={ORDER.draft} readOnly rows={5} value={draft} onFocus={e => e.target.select()} />}
     </form>
   );
 }

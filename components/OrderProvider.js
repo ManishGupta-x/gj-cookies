@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { COOKIES } from '@/lib/content';
+import { COOKIES } from '@/lib/cookies';
 
 const OrderContext = createContext(null);
 const basketKey = 'guptajees:quantities';
@@ -50,7 +50,7 @@ export function OrderProvider({ children }) {
   const count = items.reduce((sum, item) => sum + item.qty, 0);
 
   return (
-    <OrderContext.Provider value={{ items, count, adjust, setQuantity, message, setMessage }}>
+    <OrderContext.Provider value={{ quantities, items, count, adjust, setQuantity, message, setMessage }}>
       {children}
     </OrderContext.Provider>
   );

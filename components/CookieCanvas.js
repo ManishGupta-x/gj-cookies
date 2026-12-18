@@ -1,62 +1,68 @@
 'use client';
-// Starts the 3D cookie (components/three/scene.js) behind the page. three.js loads only here, after the page.
-// Without WebGL, each slot animates its cookie photo instead (see .slot-img).
-import { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { BASE_PATH } from '@/lib/site';
+
+import { useEffect, useRef } from 'react';
+import { MOBILE_WIDTH } from '@/lib/motion';
+import { COOKIES } from '@/lib/cookies';
+import { cookieImage } from '@/lib/images';
+
+// Decode the first cookie alongside the renderer, using the same images for upload.
+function loadCookie(id, compact) {
+  return Promise.all([compact ? 'top-m' : 'top', 'bottom', 'height'].map(async part => {
+    const image = new Image();
+    image.src = cookieImage(id, part);
+    await image.decode();
+    return image;
+  }));
+}
 
 export default function CookieCanvas() {
-  const canvas = useRef(null);
-  const [status, setStatus] = useState('starting'); // shown in a badge during development only
-  const engine = useRef(null);
-  const path = usePathname();
-  useEffect(() => { engine.current?.refresh(); }, [path]); // another page: its slots
-
+  const ref = useRef(null);
   useEffect(() => {
+    const canvas = ref.current;
     const root = document.documentElement;
-    if (!document.createElement('canvas').getContext('webgl2')) {
-      setStatus('off: this browser gives the page no WebGL2');
+    canvas.style.removeProperty('--cookie-opacity');
+    delete canvas.dataset.ready;
+    delete canvas.dataset.flavoursReady;
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+    if (!context) {
+      canvas.dataset.ready = 'fallback';
       return;
     }
-    let alive = true;
-    const f = document.querySelector('[data-slot]')?.dataset.flavour || 'jowar';
-    const top = matchMedia('(max-width: 760px)').matches ? 'top-m' : 'top';
-    [top, 'bottom', 'height'].forEach((p) => fetch(`${BASE_PATH}/img/3d/cookie-${f}-${p}.webp`).catch(() => {}));
-    const onError = (err) => {
-      if (!alive) return;
-      console.error('3D cookie stopped:', err);
+    let disposed = false, scene;
+    const stop = () => {
+      disposed = true;
+      scene?.destroy();
       root.classList.remove('gl-on');
-      setStatus(`stopped: ${err?.message || err}`);
     };
-    import('./three/scene')
-      .then(({ startScene }) => alive && startScene(canvas.current, {
-        base: BASE_PATH,
-        onReady: () => {
-          if (!alive) return;
-          root.classList.add('gl-on');
-          setStatus('running');
-        },
-        onError,
-      }))
-      .then((scene) => {
-        if (!scene) return;
-        if (alive) engine.current = scene;
-        else scene.destroy();
-      })
-      .catch(onError);
+    const fallback = () => {
+      stop();
+      canvas.dataset.ready = 'fallback';
+    };
+    async function start() {
+      const mobile = innerWidth <= MOBILE_WIDTH;
+      const compact = mobile || Math.min(560, innerWidth * .36, innerHeight * .56) * devicePixelRatio <= 900;
+      const [first, ...rest] = COOKIES;
+      const [{ startScene }, images] = await Promise.all([import('./three/scene'), loadCookie(first.id, compact)]);
+      if (disposed) return;
+      scene = startScene(canvas, context, mobile, fallback, () => {
+        root.classList.add('gl-on');
+        canvas.dataset.ready = 'true';
+      });
+      scene.add(first, images);
+      await Promise.all(rest.map(async cookie => {
+        const textures = await loadCookie(cookie.id, compact);
+        if (!disposed) scene.add(cookie, textures);
+      }));
+      if (!disposed) canvas.dataset.flavoursReady = 'true';
+    }
 
+    start().catch(() => { if (!disposed) fallback(); });
+    canvas.addEventListener('webglcontextlost', fallback);
     return () => {
-      alive = false;
-      engine.current?.destroy();
-      engine.current = null;
-      root.classList.remove('gl-on');
+      canvas.removeEventListener('webglcontextlost', fallback);
+      stop();
     };
   }, []);
 
-  return (
-    <>
-      <canvas ref={canvas} className="gl" data-ready={status === 'starting' ? undefined : 'true'} aria-hidden="true" />
-      {process.env.NODE_ENV !== 'production' && <p className="gl-debug">3D: {status}</p>}
-    </>
-  );
+  return <canvas ref={ref} className="gl" aria-hidden="true" />;
 }

@@ -1,61 +1,43 @@
-# GuptaJees Shimlawale — website
+# GuptaJees Cookies
 
-Next.js 15 (App Router) and three.js. One long scrolling page, mainly for businesses (hotels, gyms, clinics, offices) and
-also for families, built from the pitch deck and the Golden Bake design system. A DropMyOrder company; the G mark is
-the same one used in DropMyOrder-NEXT.
+Next.js App Router with a scrolling homepage and a product catalogue at `/products`.
+Both pages share a basket for the current browser session.
 
-## Run
+## Run locally
 
-```
-npm install
-npm run build
-npm start          # http://localhost:34200/gj-cookies  (port 34200, all interfaces)
-npm run dev        # same port, hot reload
+```sh
+npm ci
+npm run dev
 ```
 
-Different port: `npm start -- -p 3000`.
+Open [the storefront](http://localhost:34200/gj-cookies). Use `npm run build` followed by `npm start` to run a production build.
 
-## Deployment URL — `config.js`
+## Where to edit
 
-`L_URL` is the one place the public URL lives (test: `https://test-dmo.dropmyorder.com/gj-cookies`).
-The path part becomes the Next `basePath`, the origin feeds canonical / Open Graph / sitemap URLs.
-**Edit it on the prod machine, then run `npm run build` again** — it is baked in at build time.
+| File | Purpose |
+| --- | --- |
+| `lib/cookies.js` | Ordered catalogue, flavour descriptions, ingredients, pairings, colour choices and 3D shape seeds |
+| `lib/texts.js` | Navigation, headings, loader phrases, product labels, order messages and page metadata |
+| `lib/site.js` | WhatsApp recipient, bulk quantity increment and URL helpers |
+| `lib/images.js` | Site illustrations and cookie asset paths |
+| `lib/motion.js` | Loader and hero timing, mobile breakpoint and 3D pixel ratio caps |
+| `app/styles/theme.css` | Colours, font families, corner radii and page gutter |
+| `config.js` | Public URL and base path |
 
-## Reverse proxy
+Leave `WHATSAPP_NUMBER` empty to keep draft copying enabled. With a recipient in international digits the form opens WhatsApp for review. It does not process payment or submit an order to a backend.
 
-The app answers only under its base path (`/gj-cookies`; plain `/` is a 404). The proxy must forward the prefix
-**unchanged** to port 34200. For nginx that means `proxy_pass http://127.0.0.1:34200;` with no trailing path —
-a trailing `/` strips the prefix and every page 404s.
+## Add a flavour
 
-## The 3D cookie
+1. Add an entry to `COOKIES` with a unique lowercase ID. Keep existing IDs stable so saved baskets still work. The first entry opens the homepage. Use `tone: 'dark'` or `tone: 'dough'` for those colour treatments, or omit it for a light panel.
+2. Supply `public/img/3d/cookie-<id>-<part>.webp` for each part. The renderer uses `top`, `top-m`, `bottom` and `height`. The photo fallback uses `hero` and catalogue cards use `card`. Add new ingredient drawings in `components/IngredientIcon.js` as needed.
+3. Run `npm run build` and check the new flavour on both pages. Review the static social preview images and their alt text when the selection changes.
 
-One WebGL canvas sits behind the whole page (`components/CookieCanvas.js` starts `components/three/scene.js`).
-The cookie is built in code (`components/three/cookie.js`) and skinned with photo textures. In the hero it turns in
-front of a giant word that cycles JOWAR, RAGI, COCONUT (`components/Hero.js`, the format of kvartobrenovac.rs), flipping
-to each flavour; then it travels between **slots**: any element with `data-slot` (see `components/Slot.js`). A slot's box
-on screen sets where and how big the cookie is, so CSS moves it per screen size; its data attributes set the flavour and
-pose. Layers: section backgrounds, then giant type (`.back`), then the canvas, then text and controls (`.front`).
-Site animations run even when the operating system requests reduced motion. Without WebGL, the slots animate cookie photos instead.
+The optional offline generator `python scripts/textures.py "<path to INTERACTION>/gj-cookies-3d"` reads the source cutouts and textures. Keep web-sized files in `public` because the production server cannot run sharp.
 
-## Assets
+## Rendering
 
-Pages use the web-sized files in `public/img`, listed in `lib/images.js`; the 3D textures are in `public/img/3d`.
-Don't `import` image files: that makes the build run `sharp`, which refuses to start on the server's older CPU.
+`CookieCanvas` loads Three.js only on the homepage when WebGL2 is available. One cropped canvas follows the boxes defined by `Slot`. The renderer reuses measurements between scroll and resize events and pauses once the cookie fades into the illustrated plate at checkout. Without WebGL2 the slots animate still photos. Site animations also run with the operating system's reduced motion preference enabled.
 
-The cookie textures, ingredient cut-outs and photos were made by Codex from the briefs in
-`INTERACTION/interaction.md` (Phase 1 and Phase 2, 18 Dec 2026). The full-size originals stay in
-`INTERACTION/gj-cookies-3d`; after redoing any of them, run:
+## Deployment
 
-```
-python scripts/textures.py "<path to INTERACTION>/gj-cookies-3d"
-```
-
-The only logo is the G that DropMyOrder-NEXT uses for GuptaJees (its `public/assets/newlogo.png`), here as
-`public/img/gj-mark.webp`; the favicon and app icons are made from it.
-
-## Notes
-
-- No health claims anywhere (the pitch: "We make no health claims, and we never will"). Say what is in the cookie.
-  "Sweetened with jaggery" is true of jowar and ragi only; the coconut cookie has sugar.
-- The order and trial forms have no backend: they open WhatsApp with the message written out. Contact details and the
-  FSSAI number are in `lib/content.js`.
+Set `L_URL` in `config.js` before building. Forward the full base path to port 34200. For nginx use `proxy_pass http://127.0.0.1:34200;` without a trailing slash. Finish `npm ci` and `npm run build` successfully before restarting the production process.

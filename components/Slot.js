@@ -1,11 +1,12 @@
 // A place the 3D cookie visits (see components/three/scene.js). Its box sets where and how big the cookie is;
 // CSS places it. Without 3D it shows the still photo of the cookie instead.
-import { cookieStill } from '@/lib/images';
+import { DEFAULT_COOKIE } from '@/lib/cookies';
+import { cookieImage } from '@/lib/images';
 
-export default function Slot({ name, flavour = 'jowar', rx, ry, rz, spin, float, hide, count, className = '', still = true }) {
+export default function Slot({ name, flavour = DEFAULT_COOKIE, rx, ry, rz, spin, float, className = '' }) {
   return (
     <div
-      className={`slot ${className || (hide ? 'slot-hidden' : '')}`}
+      className={`slot ${className}`}
       data-slot={name}
       data-flavour={flavour}
       data-rx={rx}
@@ -13,11 +14,9 @@ export default function Slot({ name, flavour = 'jowar', rx, ry, rz, spin, float,
       data-rz={rz}
       data-spin={spin}
       data-float={float ? '1' : undefined}
-      data-hide={hide ? '1' : undefined}
-      data-count={count}
       aria-hidden="true"
     >
-      {still && !hide && <img key={flavour} className="slot-img" src={cookieStill(flavour)} alt="" loading="lazy" decoding="async" />}
+      <span key={flavour} className="slot-img" style={{ '--photo': `url("${cookieImage(flavour, 'hero')}")` }} />
     </div>
   );
 }

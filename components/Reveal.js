@@ -2,15 +2,11 @@
 // Text rises in as it scrolls into view ([data-reveal]); [data-parallax] layers drift at their own speed.
 import { useEffect } from 'react';
 
-import { usePathname } from 'next/navigation';
 import { watchScrollFocus } from '@/lib/scrollFocus';
 
 export default function Reveal() {
-  const path = usePathname();
-
   useEffect(() => {
     const sections = [...document.querySelectorAll('main > .sec, body > .footer')];
-    if (sections.length < 3) return;
 
     const { body } = document;
     const apply = (section) => {
@@ -31,7 +27,7 @@ export default function Reveal() {
       body.style.removeProperty('--page-bg');
       delete body.dataset.tone;
     };
-  }, [path]);
+  }, []);
 
   useEffect(() => {
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
@@ -61,6 +57,6 @@ export default function Reveal() {
     return () => {
       io.disconnect(); removeEventListener('scroll', on); cancelAnimationFrame(raf);
     };
-  }, [path]);
+  }, []);
   return null;
 }

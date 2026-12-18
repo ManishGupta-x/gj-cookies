@@ -1,23 +1,21 @@
 'use client';
 
+import { HOME, NAV } from '@/lib/texts';
 import { useEffect, useRef, useState } from 'react';
-import { COOKIES } from '@/lib/content';
+import { COOKIES } from '@/lib/cookies';
 import { watchScrollFocus } from '@/lib/scrollFocus';
 import IngredientIcon from './IngredientIcon';
 import RangeArt from './RangeArt';
+import Quantity from './Quantity';
 import Slot from './Slot';
 
 function Purchase({ cookie, add }) {
   const [qty, setQty] = useState(1);
   return (
     <div className="purchase">
-      <div className="quantity">
-        <button type="button" aria-label={`Decrease ${cookie.name} quantity`} disabled={qty === 1} onClick={() => setQty(q => q - 1)}>−</button>
-        <b aria-live="polite">{qty}</b>
-        <button type="button" aria-label={`Increase ${cookie.name} quantity`} onClick={() => setQty(q => q + 1)}>+</button>
-      </div>
+      <Quantity name={cookie.name} qty={qty} onChange={setQty} />
       <button type="button" className="btn primary" onClick={() => { add(cookie, qty); setQty(1); }}>
-        Add to order
+        {HOME.add}
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
         </svg>
@@ -34,8 +32,7 @@ export default function Range({ add }) {
   useEffect(() => {
     const range = section.current;
     const stage = range.querySelector('.range-stage');
-    const track = range.querySelector('.range-track');
-    const slides = [...track.querySelectorAll('.range-slide')];
+    const slides = [...range.querySelectorAll('.range-slide')];
     let stop, lastIndex = -1;
 
     function select(index) {
@@ -48,7 +45,7 @@ export default function Range({ add }) {
       stop?.();
       // Keep normal page scrolling when the content needs more than one screen.
       range.toggleAttribute('data-horizontal', true);
-      const horizontal = stage.offsetHeight <= innerHeight + 1;
+      const horizontal = slides.length > 1 && stage.offsetHeight <= innerHeight + 1;
       range.toggleAttribute('data-horizontal', horizontal);
       setPinned(horizontal);
       if (!horizontal) {
@@ -134,16 +131,16 @@ export default function Range({ add }) {
 
   const c = COOKIES[active];
   return (
-    <section ref={section} id="range" className={`sec range${c.dark ? ' dark' : ''}${c.id === 'jowar' ? ' on-dough' : ''}`} style={{ '--segments': COOKIES.length - 1, '--rbg': c.bg, '--rink': c.ink }} aria-labelledby="range-title">
+    <section ref={section} id="range" className={`sec range ${c.tone || ''}`} style={{ '--segments': COOKIES.length - 1, '--rbg': c.bg, '--rink': c.ink }} aria-labelledby="range-title">
       <span className="section-anchor" id="products" />
       <span className="section-anchor" id="packs" />
-      <h2 className="sr-only" id="range-title">Our cookies</h2>
+      <h2 className="sr-only" id="range-title">{NAV.cookies}</h2>
       <div className="range-stage">
         <div className="range-track">
           <div className="range-panorama" aria-hidden="true">
             {COOKIES.map(x => (
-              <div className={`range-field field-${x.id}`} key={x.id}>
-                <RangeArt coconut={x.id === 'coconut'} />
+              <div className={`range-field field-${x.tone || 'light'}`} key={x.id}>
+                <RangeArt coconut={x.coconutArt} />
                 <RangeArt />
               </div>
             ))}
@@ -151,10 +148,10 @@ export default function Range({ add }) {
           {COOKIES.map((x, i) => (
             <article className={`range-slide${i === active ? ' on' : ''}`} key={x.id} inert={pinned && active !== i} data-i={i} style={{ '--panel': i }}>
               <div className="range-copy">
-                <p className="kicker">Our cookies <span /> 0{i + 1} / 0{COOKIES.length}</p>
+                <p className="kicker">{NAV.cookies} <span /> {String(i + 1).padStart(2, '0')} / {String(COOKIES.length).padStart(2, '0')}</p>
                 <h3>{x.name}<em>.</em></h3>
                 <p className="flavour-note">{x.note}</p>
-                <h4 className="ingredient-label">Key ingredients</h4>
+                <h4 className="ingredient-label">{HOME.ingredients}</h4>
                 <ul className="ingredients">
                   {x.ingredients.map(name => (
                     <li key={name}><IngredientIcon name={name} />{name}</li>
@@ -171,12 +168,12 @@ export default function Range({ add }) {
                   <svg width="26" height="26" viewBox="0 1 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M4 13h20v4a10 10 0 0 1-20 0zM24 14h2a4 4 0 0 1 0 8h-3M2 28h26M11 9c3-3-3-4 0-7M17 9c3-3-3-4 0-7" />
                   </svg>
-                  <span>Try it with <strong>{x.pairing}</strong>.</span>
+                  <span>{HOME.pairing} <strong>{x.pairing}</strong>.</span>
                 </p>
-                <div className="range-dots front" role="group" aria-label="Choose a flavour">
+                <div className="range-dots front" role="group" aria-label={HOME.select}>
                   {COOKIES.map((flavour, j) => (
                     <button type="button" key={flavour.id} aria-pressed={j === i}
-                      aria-label={j === i ? x.name : `Show flavour ${j + 1}`} onClick={() => showFlavour(j)} />
+                      aria-label={j === i ? x.name : HOME.show + ' ' + (j + 1)} onClick={() => showFlavour(j)} />
                   ))}
                 </div>
               </div>

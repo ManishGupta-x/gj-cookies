@@ -13,7 +13,7 @@ from PIL import Image
 
 SRC = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parent.parent / 'public' / 'img' / '3d'
-FLAVOURS = ['jowar', 'ragi', 'coconut']
+FLAVOURS = sorted(p.stem[7:-5] for p in (SRC / 'cutouts').glob('cookie-*-hero.png'))
 
 
 def save(im, name, q=86):
@@ -53,22 +53,6 @@ def trim(im, pad=8):
     return im.crop((max(0, box[0] - pad), max(0, box[1] - pad), box[2] + pad, box[3] + pad))
 
 
-def flake_atlas(sheet, cells=4, cell=128):
-    """Cut a sheet into its separate pieces (by transparency) and pack 16 of them into a 4x4 atlas."""
-    from scipy import ndimage  # only needed here
-    a = np.asarray(sheet)[..., 3] > 24
-    lab, n = ndimage.label(a)
-    boxes = sorted(ndimage.find_objects(lab), key=lambda s: -(s[0].stop - s[0].start) * (s[1].stop - s[1].start))
-    atlas = Image.new('RGBA', (cells * cell, cells * cell))
-    for i, (ys, xs) in enumerate(boxes[: cells * cells]):
-        piece = sheet.crop((xs.start, ys.start, xs.stop, ys.stop))
-        if piece.height > piece.width:
-            piece = piece.rotate(90, expand=True)  # lie them all along the flake quad's long side
-        piece.thumbnail((cell - 8, cell - 8), Image.LANCZOS)
-        atlas.alpha_composite(piece, ((i % cells) * cell + (cell - piece.width) // 2, (i // cells) * cell + (cell - piece.height) // 2))
-    return atlas
-
-
 OUT.mkdir(parents=True, exist_ok=True)
 P3 = SRC / 'phase3'  # Phase 3: bigger, more real cookies for the large hero; used instead of Phase 1 where present
 for f in FLAVOURS:
@@ -80,29 +64,16 @@ for f in FLAVOURS:
     bottom = P3 / f'cookie-{f}-bottom.png' if (P3 / f'cookie-{f}-bottom.png').exists() else SRC / 'textures' / f'cookie-{f}-bottom.png'
     save(bleed(Image.open(bottom).convert('RGBA').resize((512, 512), Image.LANCZOS)), f'cookie-{f}-bottom.webp', 78)
     height = P3 / f'cookie-{f}-height.png'
-    if height.exists():  # the relief and the crackle come from this instead of the photo's brightness
-        h = Image.open(height).convert('L').resize((512, 512), Image.LANCZOS)
-        h.save(OUT / f'cookie-{f}-height.webp', 'WEBP', quality=90, method=6)
-        print(f'cookie-{f}-height.webp', h.size)
+    source = Image.open(height) if height.exists() else full
+    h = source.convert('L').resize((512, 512), Image.LANCZOS)
+    h.save(OUT / f'cookie-{f}-height.webp', 'WEBP', quality=90, method=6)
+    print(f'cookie-{f}-height.webp', h.size)
     hero = trim(Image.open(SRC / 'cutouts' / f'cookie-{f}-hero.png').convert('RGBA'))
     hero.thumbnail((800, 800), Image.LANCZOS)
     save(hero, f'cookie-{f}-hero.webp', 84)
+    hero.thumbnail((512, 512), Image.LANCZOS)
+    save(hero, f'cookie-{f}-card.webp', 80)
 
-
-# Phase 2 (each step skipped until its file exists): ingredient atlases for the orbit, audience photos, share image.
-for k in ['jowar', 'ragi', 'oats', 'jaggery', 'butter', 'wheat']:
-    sheet = SRC / 'cutouts' / f'ingredient-{k}-sheet.png'
-    if sheet.exists():
-        save(flake_atlas(Image.open(sheet).convert('RGBA')), f'ingredient-{k}.webp', 88)
-PHOTOS = OUT.parent  # public/img
-# card id -> Codex's file. 'trainers' is the redone who-parents.png (a trainer and a kraft pouch, not the tiffin).
-WHO = {'hotels': 'hotels', 'gyms': 'gyms', 'hospitals': 'hospitals', 'clinics': 'clinics', 'trainers': 'parents', 'women': 'women'}
-for who, name in WHO.items():
-    src = SRC / 'photos' / f'who-{name}.png'
-    if src.exists():
-        im = Image.open(src).convert('RGB').resize((960, 720), Image.LANCZOS)
-        im.save(PHOTOS / f'who-{who}.webp', 'WEBP', quality=80, method=6)
-        print(f'who-{who}.webp', im.size, (PHOTOS / f'who-{who}.webp').stat().st_size // 1024, 'KB')
 
 # The share image (app/opengraph-image.jpg, twitter-image.jpg): Codex's background with the logo and words set here,
 # in the brand's Poppins from the build's font cache (run `npm run build` or `npm run dev` once first).
@@ -128,7 +99,7 @@ if bg.exists():
     big, mid, small = font('Poppins ExtraBold', 96), font('Poppins SemiBold', 34), font('Poppins SemiBold', 20)
     d.text((60, 200), 'BAKED IN', font=big, fill='#FBEFDC')
     d.text((60, 296), 'SHIMLA.', font=big, fill='#FFB34D')
-    d.text((64, 486), 'JOWAR  ·  RAGI  ·  COCONUT', font=small, fill='#C9AE92')
+    d.text((64, 486), '  ·  '.join(FLAVOURS).upper(), font=small, fill='#C9AE92')
     for name in ['opengraph-image.jpg', 'twitter-image.jpg']:  # JPEG: WhatsApp skips previews much over 300 KB
         og.save(root / 'app' / name, quality=86, optimize=True, progressive=True)
     print('share image', og.size)

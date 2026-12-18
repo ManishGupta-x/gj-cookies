@@ -1,12 +1,13 @@
+import { BRAND, COMPANY, META } from '@/lib/texts';
 import { BASE_PATH } from '@/lib/site';
 
 // Installable web app (home-screen icon = the G mark). Paths are prefixed with basePath by hand: Next doesn't do it here.
 export default function manifest() {
   return {
     id: `${BASE_PATH}/`,
-    name: 'GuptaJees Shimlawale',
-    short_name: 'GuptaJees',
-    description: 'Jowar, ragi and coconut cookies, baked in Shimla.',
+    name: COMPANY,
+    short_name: BRAND,
+    description: META.description,
     start_url: `${BASE_PATH}/`,
     scope: `${BASE_PATH}/`,
     display: 'standalone',

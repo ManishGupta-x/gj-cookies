@@ -1,0 +1,12 @@
+:root {
+  --honey: #FFC20E; --saffron: #F29111; --ember: #E5540F; --saffron-text: #A4500A;
+  --dough: #DBAE76; --butter: #FFF3D6; --flour: #FFFAF1;
+  --cocoa: #2E1A0E; --chip: #4A2C17; --cocoa-muted: #6E5240; --line: #EADBC4;
+  --night: #1C120B; --night-ink: #FBEFDC; --night-muted: #C9AE92; --night-orange: #FFB34D;
+  --radius-md: 14px; --radius-lg: 24px; --radius-pill: 999px;
+  --display: var(--font-display), system-ui, sans-serif;
+  --headline: var(--font-headline), system-ui, sans-serif;
+  --sans: var(--font-sans), system-ui, sans-serif;
+  --gutter: clamp(20px, 5vw, 64px);
+  --ink: var(--cocoa); --muted: var(--cocoa-muted); --accent: var(--saffron-text);
+}
