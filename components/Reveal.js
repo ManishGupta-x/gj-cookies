@@ -14,12 +14,14 @@ export default function Reveal() {
       body.style.setProperty('--page-bg', style.getPropertyValue('--sec-bg'));
       body.dataset.tone = style.getPropertyValue('--sec-tone').trim() || 'light';
     };
-    // The sticky range changes its own palette without changing section.
+    // Both the hero and the sticky range can change palette while in view.
     const palette = new MutationObserver(([entry]) => apply(entry.target));
     const stop = watchScrollFocus(sections, (section) => {
       palette.disconnect();
       apply(section);
-      if (section.id === 'range') palette.observe(section, { attributes: true, attributeFilter: ['style'] });
+      if (section.id === 'range' || section.hasAttribute('data-scene')) {
+        palette.observe(section, { attributeFilter: ['style', 'data-scene'] });
+      }
     });
     return () => {
       stop();

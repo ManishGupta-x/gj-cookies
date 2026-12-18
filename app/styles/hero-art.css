@@ -1,0 +1,122 @@
+/* The scene changes as the flip begins. Keep the outgoing word's own colour until it leaves. */
+.hero[data-scene="coconut"] {
+  --sec-tone: light; --sec-bg: #fff;
+  --ink: var(--cocoa); --accent: var(--saffron-text); --muted: var(--cocoa-muted);
+}
+.hero .hero-word[data-art="coconut"] span { color: var(--cocoa); background: none; }
+body:has(.hero[data-scene="coconut"]) .nav:not(.solid) { color: var(--cocoa); }
+body:has(.hero[data-scene="coconut"]) :is(.hero, .nav) .btn {
+  --edge: var(--cocoa); --depth: var(--cocoa);
+}
+.hero .hero-side { color: var(--ink); transition: color .45s; }
+.hero-art, .hero-art > div { position: absolute; inset: 0; pointer-events: none; overflow: clip; }
+.hero-art { container-type: size; content-visibility: auto; transition: opacity .7s; }
+body[data-tone="mountain"] .hero-art { opacity: 0; }
+.hero-art > div {
+  opacity: 0; visibility: hidden; --play: paused;
+  transition: opacity .85s ease, visibility 0s .85s;
+}
+[data-scene="coconut"] .hero-hills, [data-scene="sunset"] .hero-field,
+[data-scene="ingredients"] .hero-pieces { opacity: 1; visibility: visible; transition-delay: 0s; --play: running; }
+
+/* Ragi. Each piece swings about a point above the stage. A separate inner motion
+   keeps it floating while the arc settles, and continues through the exit. */
+.hero-pieces::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 55%, #60351d, #361b10 46%, #1a0e08 80%);
+}
+/* The pieces finish their swing over the incoming white background. */
+[data-scene="coconut"] .hero-pieces { transition-delay: .72s, 1s; transition-duration: .28s, 0s; }
+.hero-pieces::before { transition: opacity .85s ease; }
+[data-scene="coconut"] .hero-pieces::before { opacity: 0; }
+.swing {
+  position: absolute; width: var(--size); aspect-ratio: 1; left: var(--x); top: var(--y);
+  translate: -50% -50%; transform-origin: 50% -110cqw;
+  transform: rotate(-62deg); opacity: 0;
+}
+[data-scene="ingredients"] .swing {
+  transform: rotate(0); opacity: 1;
+  transition: transform 1.45s cubic-bezier(.18,.79,.27,1.06) var(--lag), opacity .4s ease var(--lag);
+}
+[data-scene="coconut"] .swing {
+  transform: rotate(62deg);
+  transition: transform .85s cubic-bezier(.46,-.05,.8,.64) calc(var(--lag) / 2), opacity .38s ease-in .52s;
+}
+.swing::before {
+  content: ''; position: absolute; inset: 0; background: var(--photo) var(--tile) / 400% 400% no-repeat;
+  rotate: var(--tilt); filter: drop-shadow(0 10px 8px #15070466);
+  animation: ingredientFloat 5s alternate ease-in-out infinite;
+  animation-delay: calc(-35 * var(--lag));
+}
+@keyframes ingredientFloat {
+  from { transform: rotate(-22deg) translateY(-8px); }
+  to { transform: rotate(26deg) translateY(12px); }
+}
+.glint {
+  position: absolute; background: #ffd897; aspect-ratio: 1;
+  clip-path: polygon(50% 0,60% 38%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 38%);
+  animation: twinkle 3s infinite alternate ease-in-out;
+}
+.swing .glint { left: 135%; top: -24%; width: clamp(5px, .65cqw, 11px); animation-delay: calc(-23 * var(--lag)); }
+@keyframes twinkle { to { opacity: .23; rotate: 30deg; } }
+
+/* Jowar */
+.hero-field {
+  background: radial-gradient(ellipse 78% 58% at 50% 76%, #ffdf8f 0%, #ff9b40 36%, #b34220 66%, transparent),
+    linear-gradient(#1c100b, #522018 40%, #aa3f21 66%);
+}
+.setting-sun {
+  position: absolute; left: 50%; top: 43%; translate: -50% 0; aspect-ratio: 1; border-radius: 50%;
+  width: min(62cqw, 84cqh); background: linear-gradient(#fff1ac, #ffbd4b 35%, #ff882a 55%);
+  box-shadow: 0 -3cqh 9cqh #ffa52ca8, 0 0 2cqh #ffc96175;
+  transform: translateY(12%); transition: transform 1.6s cubic-bezier(.2,.7,.2,1);
+}
+[data-scene="sunset"] .setting-sun { transform: none; }
+.foothills { position: absolute; width: 100%; height: 44%; bottom: 0; }
+.sorghum {
+  position: absolute; bottom: 0; left: -1%; width: 25%; height: 62%; overflow: visible;
+  color: #381406; filter: drop-shadow(1.5px -1px 0 #ffb348aa);
+  --sway: .42deg;
+}
+.sorghum:last-of-type { left: auto; right: -1%; scale: -1 1; --sway: -.42deg; }
+/* Shear from ground level so only the tips travel a few pixels. */
+.sorghum > g {
+  transform-origin: 0 100%;
+  animation: fieldBreeze 2.3s ease-in-out infinite alternate;
+  animation-play-state: var(--play);
+}
+.sorghum > g:nth-child(2) { animation-delay: -.65s; }
+.sorghum > g:nth-child(3) { animation-delay: -.38s; }
+.sorghum > g:nth-child(4) { animation-delay: -.12s; }
+@keyframes fieldBreeze {
+  from { transform: skewX(var(--sway)); }
+  to { transform: skewX(calc(-1 * var(--sway))); }
+}
+.hero-field::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(transparent 65%, #35100a44 76%, #1c0c06 97%);
+}
+
+/* Coconut */
+.hero-hills img {
+  position: absolute; bottom: -2%; height: min(96cqh, 53cqw); width: 105%; max-width: none; left: -2.5%;
+  filter: brightness(1.055); opacity: .57;
+  mask-image: linear-gradient(transparent, black 38% 75%, #0004 95%);
+  animation: hillDrift 16s ease-in-out infinite alternate;
+}
+@keyframes hillDrift { to { transform: translateX(1.4%) scale(1.03); } }
+
+.hero-art :is(svg, .glint, img), .hero-art .swing::before { animation-play-state: var(--play); }
+
+/* Keep the centre open for the word and cookie on tall displays. */
+@media (max-aspect-ratio: 1/1) {
+  .sorghum { height: 47%; width: 43%; left: -14%; }
+  .sorghum:last-of-type { right: -17%; }
+  .foothills { height: 36%; width: 138%; left: -19%; }
+  .swing { left: var(--px); top: var(--py); width: calc(1.45 * var(--size)); }
+  .setting-sun { width: 118cqw; top: 39%; }
+  .hero-hills img { width: auto; height: 73%; bottom: 0; left: 54%; translate: -50% 0; }
+}
+@media (max-height: 510px) {
+  .setting-sun { top: 46%; }
+}

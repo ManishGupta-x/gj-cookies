@@ -1,5 +1,6 @@
 'use client';
 
+import { productsPath } from '@/lib/site';
 import { BRAND, NAV, SITE_NAME } from '@/lib/texts';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -20,15 +21,15 @@ const stroke = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', s
 
 export default function Nav() {
   const path = usePathname();
-  const catalog = path === '/products';
+  const catalog = path === '/products' || path.startsWith('/products/');
   const { count } = useOrder();
   const [menu, setMenu] = useState(false);
   const closeMenu = useCallback(() => setMenu(false), []);
   const links = catalog ? [
     ['/', NAV.home],
     ['/#story', NAV.story],
-    ['#top', NAV.cookies],
-    ['/products?mode=bulk', NAV.business],
+    ['/products', NAV.cookies],
+    [productsPath(path.split('/')[2], true), NAV.business],
   ] : LINKS;
   const navigation = links.map(([href, label]) => href.startsWith('#')
     ? <a key={href} href={href} onClick={closeMenu}>{label}</a>

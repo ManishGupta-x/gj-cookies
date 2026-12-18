@@ -28,6 +28,7 @@ export default function Range({ add }) {
   const [pinned, setPinned] = useState(false);
   const [active, setActive] = useState(0);
   const section = useRef(null);
+  const swipe = useRef(null);
 
   useEffect(() => {
     const range = section.current;
@@ -129,6 +130,21 @@ export default function Range({ add }) {
     window.scrollTo({ top: window.scrollY + bounds.top + distance * index / (COOKIES.length - 1), behavior: 'instant' });
   }
 
+  function startSwipe(event) {
+    swipe.current = event.pointerType === 'touch' && event.isPrimary
+      ? { x: event.clientX, y: event.clientY, id: event.pointerId } : null;
+  }
+
+  function endSwipe(event) {
+    const start = swipe.current;
+    swipe.current = null;
+    if (start?.id !== event.pointerId) return;
+    const dx = event.clientX - start.x;
+    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(event.clientY - start.y) * 1.5) return;
+    const next = active - Math.sign(dx);
+    if (COOKIES[next]) showFlavour(next);
+  }
+
   const c = COOKIES[active];
   return (
     <section ref={section} id="range" className={`sec range ${c.tone || ''}`} style={{ '--segments': COOKIES.length - 1, '--rbg': c.bg, '--rink': c.ink }} aria-labelledby="range-title">
@@ -159,7 +175,7 @@ export default function Range({ add }) {
                 </ul>
                 <Purchase cookie={x} add={add} />
               </div>
-              <div className="range-visual">
+              <div className="range-visual" onPointerDown={startSwipe} onPointerUp={endSwipe}>
                 <div className="range-cookie">
                   <p className="range-word back" aria-hidden="true">{x.name}</p>
                   <Slot name="range" flavour={x.id} rx={68} ry={-10} spin={16} className="slot-range" />

@@ -1,10 +1,6 @@
 import { BRAND, META, NAV } from '@/lib/texts';
-import Image from 'next/image';
-import RangeArt from '@/components/RangeArt';
-import { shimlaSketch } from '@/lib/images';
 import { pageUrl } from '@/lib/site';
 import Catalog from './Catalog';
-import './products.css';
 
 export const metadata = {
   title: NAV.cookies,
@@ -15,14 +11,5 @@ export const metadata = {
 
 export default async function Products({ searchParams }) {
   const { mode } = await searchParams;
-  return (
-    <div className="shop-layout">
-      <div className="shop-scene" aria-hidden="true">
-        <Image src={shimlaSketch} alt="" />
-        <RangeArt />
-        <RangeArt />
-      </div>
-      <Catalog bulk={mode === 'bulk'} />
-    </div>
-  );
+  return <Catalog bulk={mode === 'bulk'} />;
 }

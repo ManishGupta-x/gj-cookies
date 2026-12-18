@@ -38,7 +38,7 @@ export default function OrderForm({ business, bulk = false, children, empty }) {
       {(business || bulk) && <label className="field">
         {bulk ? ORDER.notes : ORDER.message}
         <textarea rows={bulk ? 2 : 3} required={business && !items.length} value={message}
-          placeholder={bulk ? ORDER.placeholder : undefined}
+          placeholder={ORDER.placeholder}
           onChange={e => setMessage(e.target.value)} />
       </label>}
       {canSubmit ? (

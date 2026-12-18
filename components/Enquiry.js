@@ -41,6 +41,7 @@ export default function Enquiry({ business }) {
                 <h3>{business ? ORDER.business : NAV.order}</h3>
                 {(business || items.length > 0) && <Link href={business ? '/products?mode=bulk' : '/products'}>{ORDER.more}</Link>}
               </div>
+              {business && <p>{ORDER.businessHint}</p>}
               {!business && !items.length && <p>{ORDER.empty}</p>}
               {items.map(item => (
                 <div className="basket-item" key={item.id}>

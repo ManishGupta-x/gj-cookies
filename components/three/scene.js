@@ -40,6 +40,7 @@ export function startScene(canvas, context, mobile, onError, onReady) {
   const slots = [...document.querySelectorAll('[data-slot]')];
   const range = document.querySelector('.range-stage');
   const start = slots.findIndex(el => el.dataset.slot === 'range');
+  const story = slots[start - 1].closest('.story');
   const end = start + range.querySelectorAll('[data-slot]').length - 1;
   const plate = slots.at(-1);
   const checkout = plate.closest('.checkout');
@@ -73,6 +74,11 @@ export function startScene(canvas, context, mobile, onError, onReady) {
     pinned = top !== null && Math.abs(top) <= 1;
     if (pinned) return;
     const mids = rects.map((r, i) => top !== null && i >= start && i <= end ? top : r.top + (r.height - H) / 2);
+    // In one column the story cookie sits above its copy. Hold it there until
+    // the section reaches the top, then carry it around the text.
+    if (Math.abs(rects[start - 1].left + rects[start - 1].width / 2 - W / 2) < W * .1) {
+      mids[start - 1] = story.getBoundingClientRect().top;
+    }
     // Finish before checkout reaches the top, even when the plate sits low in the viewport.
     mids[slots.length - 1] = checkout.getBoundingClientRect().top;
     ia = 0;
@@ -162,16 +168,21 @@ export function startScene(canvas, context, mobile, onError, onReady) {
     const e = landing ? drop : progress;
     T.p.lerpVectors(A.p, B.p, e);
     T.s = A.s + (B.s - A.s) * e;
+    const singleColumn = Math.abs(A.p.x) < W * K * .1;
+    const crossingCopy = !pinned && ia !== ib && B.el.dataset.slot === 'range';
+    if (singleColumn && (landing || crossingCopy)) {
+      // Roll along the right margin, clear of the single-column copy and buttons.
+      const radius = W * K * .021;
+      const side = W * K * .5 - radius - 2 * K;
+      const out = smooth(clamp01(e / .22));
+      const approach = landing ? .45 : .22;
+      const back = smooth(clamp01((e - 1 + approach) / approach));
+      T.p.x = A.p.x + (side - A.p.x) * out + (B.p.x - side) * back;
+      T.s = A.s + (radius - A.s) * out + (B.s - radius) * back;
+      if (!landing) T.p.y = A.p.y * (1 - out) + B.p.y * back + H * K * (.5 - e) * .68 * out * (1 - back);
+    }
     if (landing) {
-      if (Math.abs(A.p.x) < W * K * .1) {
-        // Roll along the right margin, clear of the single-column copy and buttons.
-        const radius = W * K * .021;
-        const side = W * K * .5 - radius - 2 * K;
-        const out = smooth(clamp01(e / .26));
-        const back = smooth(clamp01((e - .55) / .45));
-        T.p.x = A.p.x + (side - A.p.x) * out + (B.p.x - side) * back;
-        T.s = A.s + (radius - A.s) * out + (B.s - radius) * back;
-      } else {
+      if (!singleColumn) {
         T.p.x = A.p.x + (B.p.x - A.p.x) * e ** 1.6;
         T.s = B.s + (A.s - B.s) * (1 - e) ** 2;
       }
@@ -180,7 +191,7 @@ export function startScene(canvas, context, mobile, onError, onReady) {
     }
     T.q.slerpQuaternions(A.q, B.q, e);
     const swing = pinned ? 0 : Math.sin(Math.PI * e);
-    if (!landing) T.p.z += swing * 2.2;
+    if (!landing && !(singleColumn && crossingCopy)) T.p.z += swing * 2.2;
     const tilt = 1 - drop;
     T.q.premultiply(tmpQ.setFromEuler(tmpE.set(pointer.sy * .16 * tilt, pointer.sx * .3 * tilt, swing * .35)));
 

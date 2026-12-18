@@ -7,6 +7,7 @@ import BakeLoader from './BakeLoader';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { COOKIES, COOKIE_NAMES } from '@/lib/cookies';
 import Slot from './Slot';
+import HeroArt from './HeroArt';
 
 export default function Hero() {
   const [index, setIndex] = useState(0);
@@ -46,11 +47,14 @@ export default function Hero() {
   }
 
   const c = COOKIES[index];
+  // Start the background swing with the outgoing face. The name changes at the flip's midpoint.
+  const scene = leaving ? COOKIES[(index + 1) % COOKIES.length].scene : c.scene;
   return (
     <>
       {loading && <BakeLoader onReveal={reveal} onFinish={finish} />}
-      <section ref={ref} className="sec hero dark" aria-labelledby="hero-title">
-        <p key={c.id} className={`hero-word back${leaving ? ' leaving' : ''}`} data-w={c.id} data-length={c.name.length} style={{ '--turn': HERO_TURN_MS + 'ms' }}
+      <section ref={ref} className="sec hero dark" data-scene={scene} aria-labelledby="hero-title">
+        <HeroArt />
+        <p key={c.id} data-art={c.scene} className={`hero-word back${leaving ? ' leaving' : ''}`} data-w={c.id} data-length={c.name.length} style={{ '--turn': HERO_TURN_MS + 'ms' }}
           aria-hidden="true" onAnimationEnd={finishTurn}>
           {[...c.name.toUpperCase()].map((ch, k) => (
             <span key={k} style={{ '--order': k / (Math.max(1, c.name.length - 1)) }}>{ch}</span>
