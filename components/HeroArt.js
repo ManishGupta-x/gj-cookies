@@ -55,10 +55,10 @@ function SunsetField() {
       </svg>
       {[0, 1].map(side => (
         <svg className="sorghum" key={side} viewBox="0 0 360 580" preserveAspectRatio="none">
-          <g><use href="#sorghum" transform={`translate(${side ? "221 260" : "203 215"}) rotate(16) scale(.7)`} opacity=".53" /></g>
-          <g><use href="#sorghum" transform={`translate(32 ${side ? 152 : 111}) rotate(-8) scale(.92)`} opacity=".76" /></g>
-          <g><use href="#sorghum" transform={`translate(134 ${side ? 6 : 46}) rotate(10)`} /></g>
-          <g><use href="#sorghum" transform={`translate(${side ? "277 346" : "298 315"}) rotate(28) scale(.8)`} /></g>
+          <use href="#sorghum" transform={`translate(${side ? "221 260" : "203 215"}) rotate(16) scale(.7)`} opacity=".53" />
+          <use href="#sorghum" transform={`translate(32 ${side ? 152 : 111}) rotate(-8) scale(.92)`} opacity=".76" />
+          <use href="#sorghum" transform={`translate(134 ${side ? 6 : 46}) rotate(10)`} />
+          <use href="#sorghum" transform={`translate(${side ? "277 346" : "298 315"}) rotate(28) scale(.8)`} />
         </svg>
       ))}
       {Array.from({ length: 30 }, (_, i) => (

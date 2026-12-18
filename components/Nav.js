@@ -11,7 +11,6 @@ import useDialog from './useDialog';
 import { gjMark } from '@/lib/images';
 
 const LINKS = [
-  ['#story', NAV.story],
   ['/products', NAV.cookies],
   ['#business', NAV.business],
   ['#order', NAV.order],
@@ -27,7 +26,6 @@ export default function Nav() {
   const closeMenu = useCallback(() => setMenu(false), []);
   const links = catalog ? [
     ['/', NAV.home],
-    ['/#story', NAV.story],
     ['/products', NAV.cookies],
     [productsPath(path.split('/')[2], true), NAV.business],
   ] : LINKS;

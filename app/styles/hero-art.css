@@ -76,22 +76,10 @@ body[data-tone="mountain"] .hero-art { opacity: 0; }
 .sorghum {
   position: absolute; bottom: 0; left: -1%; width: 25%; height: 62%; overflow: visible;
   color: #381406; filter: drop-shadow(1.5px -1px 0 #ffb348aa);
-  --sway: .42deg;
+  transform-origin: 35% 100%; animation: fieldBreeze 7s ease-in-out infinite alternate;
 }
-.sorghum:last-of-type { left: auto; right: -1%; scale: -1 1; --sway: -.42deg; }
-/* Shear from ground level so only the tips travel a few pixels. */
-.sorghum > g {
-  transform-origin: 0 100%;
-  animation: fieldBreeze 2.3s ease-in-out infinite alternate;
-  animation-play-state: var(--play);
-}
-.sorghum > g:nth-child(2) { animation-delay: -.65s; }
-.sorghum > g:nth-child(3) { animation-delay: -.38s; }
-.sorghum > g:nth-child(4) { animation-delay: -.12s; }
-@keyframes fieldBreeze {
-  from { transform: skewX(var(--sway)); }
-  to { transform: skewX(calc(-1 * var(--sway))); }
-}
+.sorghum:last-of-type { left: auto; right: -1%; scale: -1 1; animation-delay: -4s; }
+@keyframes fieldBreeze { to { rotate: 3deg; } }
 .hero-field::after {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(transparent 65%, #35100a44 76%, #1c0c06 97%);
