@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import OrderForm from './OrderForm';
 import { useOrder } from './OrderProvider';
-import { chaiSketch } from '@/lib/images';
+import { chaiSketch, grainSketch, roadSketch } from '@/lib/images';
 import Quantity from './Quantity';
 import { COOKIES } from '@/lib/cookies';
 
@@ -17,6 +17,10 @@ export default function Enquiry({ business }) {
     <section className="sec checkout" aria-labelledby="checkout-title">
       <span className="section-anchor" id="order" />
       <span className="section-anchor" id="business" />
+      <div className="checkout-landscape" aria-hidden="true">
+        <Image className="harvest" src={grainSketch} alt="" />
+        <Image className="road" src={roadSketch} alt="" />
+      </div>
       <div className="wrap split">
         <div className="checkout-copy">
           <div className="front">

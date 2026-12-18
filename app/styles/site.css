@@ -357,13 +357,31 @@ body[data-tone="mountain"] .story-view { opacity: .56; visibility: visible; }
 }
 
 /* One order area for home orders and business enquiries. */
-.checkout { --sec-bg: var(--butter); padding-block: clamp(108px, 14svh, 150px) clamp(64px, 9svh, 96px); display: grid; align-items: center; min-height: 100svh; }
+.checkout {
+  --sec-bg: var(--butter);
+  --road-width: min(70vw, max(1150px, 120svh), 2000px);
+  display: grid; align-items: center; min-height: 100svh;
+  padding-block: clamp(108px, 14svh, 150px) min(330px, var(--road-width) * .29);
+}
+/* Leave room below the form for the van, even when the basket grows. */
+.checkout-landscape { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+.checkout-landscape img {
+  position: absolute; bottom: 0; height: auto; max-width: none;
+  mask-image: linear-gradient(transparent, #000 24% 90%, transparent);
+  mix-blend-mode: multiply; opacity: .38; filter: brightness(1.04);
+}
+.checkout-landscape .harvest { left: -2%; width: calc(var(--road-width) * .6); }
+.checkout-landscape .road { right: 0; width: var(--road-width); }
+body[data-tone="dark"] .checkout-landscape img {
+  mix-blend-mode: screen;
+  filter: grayscale(1) brightness(1.04) invert(1) sepia(1) saturate(1.6);
+}
 .checkout .wrap { position: relative; grid-template-columns: 1fr 1.05fr; }
 .checkout .title { font-size: clamp(42px, 4.6vw, 70px); max-width: 13ch; }
 .checkout .title em { display: block; }
 /* The drawing occupies the left 56% of chai-sketch.webp. Keep the landing
    target relative to the visible part of the artwork at every breakpoint. */
-.tea-set { position: relative; width: min(19.04vw, 258px); aspect-ratio: 1.12; pointer-events: none; overflow: clip; }
+.tea-set { position: relative; width: min(28vw, 42svh, 380px); aspect-ratio: 1.12; pointer-events: none; overflow: clip; }
 .tea-set .section-art { position: absolute; height: 100%; width: auto; max-width: none; filter: brightness(1.035); mix-blend-mode: multiply; opacity: .55; }
 .tea-set .plate { position: absolute; left: 73%; top: 69%; width: 27%; translate: -50% -50%; }
 .gl-on .plate::after {
@@ -400,11 +418,13 @@ body[data-tone="dark"] .checkout .section-art {
 .enquiry .field { min-width: 0; }
 @media (max-width: 980px) {
   .checkout .wrap { grid-template-columns: 1fr; max-width: 590px; gap: 30px; }
-  .checkout-copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
-  .checkout-copy .title { margin-bottom: 0; font-size: clamp(28px, 9vw, 54px); }
+  .checkout-copy { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .checkout-copy .front { flex: none; }
+  .checkout-copy .title { margin-bottom: 0; font-size: clamp(26px, 8.2vw, 54px); }
   .checkout-copy .kicker { font-size: clamp(9px, 3vw, 12.5px); }
-  .tea-set { width: clamp(110px, 38vw, 180px); margin-left: auto; }
-  .checkout { padding-block: 96px 56px; }
+  .tea-set { width: min(45vw, 252px); min-width: 0; }
+  .checkout { --road-width: min(137vw, 830px); padding-block: 96px calc(var(--road-width) * .34); }
+  .checkout-landscape .harvest { display: none; }
 }
 @media (max-width: 540px) {
   .enquiry { padding: 20px 16px; gap: 18px; }
@@ -509,8 +529,6 @@ body[data-tone="dark"] .checkout .section-art {
   .basket-item { gap: 2px; }
   .basket-item button { min-width: 38px; }
   .purchase .btn { padding-inline: 6px; }
-  .checkout-copy .title { font-size: 8.5vw; }
-  .tea-set { width: 35vw; }
   .flavour-pairing { font-size: 10px; }
 }
 @media (max-height: 530px) {
