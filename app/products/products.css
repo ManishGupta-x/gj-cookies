@@ -49,7 +49,11 @@
 }
 .flavour-tabs a:hover { background: var(--butter); }
 .flavour-tabs a[aria-current] { color: var(--flour); background: var(--cocoa); box-shadow: 3px 3px var(--saffron); }
-.product-detail .product { display: grid; grid-template-columns: 44% minmax(0, 1fr); }
+@keyframes showProduct { from { opacity: .55; translate: 0 12px; } }
+.product-detail .product {
+  display: grid; grid-template-columns: 44% minmax(0, 1fr);
+  animation: showProduct .4s cubic-bezier(.18,.8,.3,1);
+}
 .product-detail .product-photo { width: 100%; height: auto; border: 0; border-right: 2px solid var(--cocoa); }
 .product-detail .product-details { padding: clamp(24px, 3.5vw, 48px); }
 .product-detail .product-details h2 { font-size: clamp(48px, 5vw, 72px); }

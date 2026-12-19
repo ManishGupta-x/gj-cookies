@@ -96,7 +96,7 @@ export default function Catalog({ bulk, selected = COOKIES[0] }) {
       </div>
       <LinkTabs label={HOME.select} className="flavour-tabs" current={current} options={flavours} />
       <div className="product-detail">
-        <Product key={selected.id} cookie={selected} bulk={bulk} />
+        <Product key={`${selected.id}-${bulk}`} cookie={selected} bulk={bulk} />
       </div>
       <PackGuide />
       <section className="catalog-summary enquiry" aria-labelledby="summary-title" id="summary">

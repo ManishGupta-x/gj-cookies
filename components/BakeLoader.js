@@ -2,7 +2,7 @@
 
 import { STEP_MS } from '@/lib/motion';
 import { BRAND, HOME, PRODUCT, STAGES } from '@/lib/texts';
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 const bakingTime = STEP_MS * Math.max(1, STAGES.length - 1);
 const rise = (t) => t < .5 ? 4 * t ** 3 : 1 - 4 * (1 - t) ** 3;
@@ -26,7 +26,13 @@ export default function BakeLoader({ onReveal, onFinish }) {
   const panel = useRef(null);
   const level = useRef(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // The navigation curtain already covers the return trip to the homepage.
+    if (document.querySelector('.page-wipe[data-from]')) {
+      onReveal();
+      onFinish();
+      return;
+    }
     const el = panel.current;
     const canvas = document.querySelector('canvas.gl');
     let start;
