@@ -16,7 +16,7 @@ export default function Slot({ name, flavour = DEFAULT_COOKIE, rx, ry, rz, spin,
       data-float={float ? '1' : undefined}
       aria-hidden="true"
     >
-      <span key={flavour} className="slot-img" style={{ '--photo': `url("${cookieImage(flavour, 'hero')}")` }} />
+      <span key={flavour} className="slot-img" style={{ '--photo': `url("${cookieImage(flavour, 'top-m')}")` }} />
     </div>
   );
 }

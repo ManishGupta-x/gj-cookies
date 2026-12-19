@@ -29,7 +29,7 @@ Leave `WHATSAPP_NUMBER` empty to keep draft copying enabled. With a recipient in
 ## Add a flavour
 
 1. Add an entry to `COOKIES` with a unique lowercase ID. Keep existing IDs stable so saved baskets still work. The first entry opens the homepage. Use `tone: 'dark'` or `tone: 'dough'` for those colour treatments, or omit it for a light panel.
-2. Supply `public/img/3d/cookie-<id>-<part>.webp` for each part. The renderer uses `top`, `top-m`, `bottom` and `height`. The photo fallback uses `hero` and catalogue cards use `card`. Add new ingredient drawings in `components/IngredientIcon.js` as needed.
+2. Supply `public/img/3d/cookie-<id>-<part>.webp` for each part. The renderer uses `top`, `top-m`, `bottom` and `height`. The homepage fallback reuses the round, top-down `top-m` texture. The product catalogue uses the angled `hero` photo. Add new ingredient drawings in `components/IngredientIcon.js` as needed.
 3. Run `npm run build` and check the new flavour on both pages. Review the static social preview images and their alt text when the selection changes.
 
 The optional offline generator `python scripts/textures.py "<path to INTERACTION>/gj-cookies-3d"` reads the source cutouts and textures. Keep web-sized files in `public` because the production server cannot run sharp.
